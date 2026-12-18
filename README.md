@@ -1,0 +1,118 @@
+# Incident Response Agent
+
+An AI on-call agent that investigates failures in a microservice system the way an
+on-call engineer would: it reads logs, checks metrics and looks at recent deploys,
+finds the root cause, and proposes a fix. **No fix runs until a human approves it.**
+
+> Status: in development. See [PROGRESS.md](PROGRESS.md).
+
+## Architecture
+
+```
+                 ┌─────────────── DEMO SYSTEM (the thing that breaks) ───────────────┐
+ load-gen ──►    │  orders-api (Python/FastAPI) ──► inventory-svc (Go) ──► Postgres   │
+ (fake traffic)  │        │ JSON logs + metrics        │ JSON logs + metrics          │
+                 └────────┼────────────────────────────┼──────────────────────────────┘
+       chaos.py ──breaks──┘                            │
+                          ▼                            ▼
+                 ┌──────────── TELEMETRY ────────────┐
+                 │  logs · metrics (Prometheus) ·    │   ◄── alert rule fires
+                 │  deploy history                   │          │
+                 └──────────────▲────────────────────┘          ▼
+                                │ tools read from here   ┌────────────────────────┐
+                                └────────────────────────│  AGENT API (FastAPI)   │
+                                                         │  OpenAI tool-calling   │
+                                                         │  loop → root-cause     │
+                                                         │  report + fix proposal │
+                                                         └──────────┬─────────────┘
+                                                                    ▼
+                                    ┌──────────────┐      ┌──────────────────────┐
+                                    │  DASHBOARD   │◄────►│  Postgres (agent DB) │
+                                    │  (Next.js)   │      │  incidents, steps,   │
+                                    │  approve/    │      │  proposals, approvals│
+                                    │  reject      │      └──────────────────────┘
+                                    └──────────────┘
+```
+
+## How an incident flows
+
+1. **Failure:** `chaos.py` breaks the system, for example by filling the disk on `inventory-svc`.
+2. **Trigger:** an alert rule (error rate > 5% for 1 minute) sends `POST /incidents` to the agent API.
+3. **Investigation:** the agent runs a tool-calling loop. The model asks for a tool,
+   our Python code runs it, and the result goes back to the model, until it has enough evidence.
+4. **Report:** the agent returns a structured report (Pydantic model): root cause,
+   evidence, confidence, and a proposed fix.
+5. **Approval:** the proposal is stored as `pending`. A human approves or rejects it
+   in the dashboard. Only an approved fix is executed.
+
+## Components
+
+| Component | Tech | Role |
+|---|---|---|
+| `services/orders-api` | Python, FastAPI | Demo service: takes orders, calls inventory |
+| `services/inventory-svc` | Go | Demo service: tracks stock in Postgres |
+| `chaos/` | Python, Docker SDK | Injects realistic failures |
+| `agent/` | Python, FastAPI, Pydantic, OpenAI API | Investigates incidents, proposes fixes |
+| `evals/` | Python | Replays recorded incidents and grades the agent |
+| `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
+| `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 6) |
+
+## Agent tools
+
+| Tool | Kind | What it does |
+|---|---|---|
+| `query_logs(service, since, level)` | read | Recent log lines for a service |
+| `get_metrics(service, metric, window)` | read | CPU, memory, disk, latency, error rate |
+| `list_recent_deploys(service)` | read | Recent deploys and config changes |
+| `get_service_status(service)` | read | Running, restarting, exit code, restarts |
+
+Fixes (`restart_service`, `rollback_deploy`, `scale_service`) are **not** tools the
+model can call. The model can only *propose* one in its report, and the proposal waits
+for human approval.
+
+## Failure scenarios
+
+| Scenario | Injected by | Expected root cause |
+|---|---|---|
+| Crash | killing the container | process exited / crash loop |
+| Out of memory | memory limit set too low | OOM kill |
+| Disk full | filling the container's disk | no space left on device |
+| Bad config | deploy with a wrong DB URL | config change in a recent deploy |
+| Slow database | artificial query delay | database latency |
+
+## Design decisions
+
+- **Local first, cloud later.** Everything runs in Docker Compose during development:
+  changes take seconds, cost nothing, and reset easily. The same container images are
+  deployed to AWS unchanged in Phase 6.
+- **The agent doesn't know where its data comes from.** Tools read from a
+  `TelemetrySource` interface with two implementations: **live** (the running system)
+  and **snapshot** (a recorded incident saved as JSON). Each failure is recorded once
+  and replayed in evals, so eval runs are fast, cheap and repeatable: the agent sees
+  exactly the same evidence each time, so a score change means the agent changed.
+- **Tools read, humans act.** The model can only gather information. Anything that
+  changes the system is a proposal that a human approves.
+- **Structured output.** The report is a Pydantic model, not free text, so evals can
+  grade it automatically and the dashboard can display it reliably.
+- **ECS Fargate over Kubernetes.** Simpler and cheaper for a small system, while still
+  a production AWS container platform.
+
+## Evals
+
+A suite of recorded incidents, each with a known root cause and automated graders that
+check whether the agent identified it. The score is tracked across agent versions.
+
+| Agent version | Root-cause accuracy | Notes |
+|---|---|---|
+| — | not measured yet | |
+
+## Roadmap
+
+0. Setup and design
+1. Demo services (FastAPI, Go, Postgres) in Docker Compose
+2. Chaos script
+3. Agent v1
+4. Eval suite: baseline score, then iterate
+5. Dashboard
+6. AWS deployment
+7. Write-up and demo video
