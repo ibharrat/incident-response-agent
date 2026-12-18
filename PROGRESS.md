@@ -18,5 +18,16 @@
 - [ ] 1.4 Structured JSON logs + Prometheus metrics
 - [ ] 1.5 load-gen (fake traffic)
 
+## Concepts covered (Ian can explain these)
+- Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
+- Windows vs Linux portability: containers, cross-compiling, paths/case/line endings, CI on Linux.
+- Plain API call vs agent: the agent is a loop where the model picks the next step.
+- The loop: send system prompt + tool definitions + full history -> model returns a tool call
+  or a final report -> our code runs the tool -> append result -> repeat (with a step limit).
+- The model is stateless; the history list is its memory. It never runs code, only names a tool.
+- Tool choice is driven by the latest evidence + tool descriptions + system prompt.
+- Tool definitions are JSON Schema sent every request; generated from Pydantic classes.
+- Pydantic: validation at untrusted boundaries (2017, made famous by FastAPI); model output is untrusted input.
+
 ## Later phases
 1 demo services · 2 chaos script · 3 agent v1 · 4 evals · 5 dashboard · 6 AWS · 7 ship/resume
