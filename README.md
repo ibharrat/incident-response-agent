@@ -49,8 +49,10 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 
 | Component | Tech | Role |
 |---|---|---|
-| `services/orders-api` | Python, FastAPI | Demo service: takes orders, calls inventory |
-| `services/inventory-svc` | Go | Demo service: tracks stock in Postgres |
+| `demo-store/` | Docker Compose, PostgreSQL | The system that breaks: services, database, load generator, deploy tool |
+| `demo-store/services/orders-api` | Python, FastAPI | Demo service: takes orders, calls inventory |
+| `demo-store/services/inventory-svc` | Go | Demo service: tracks stock in Postgres |
+| `observability/` | Prometheus, cAdvisor | Collects the metrics the agent reads |
 | `chaos/` | Python, Docker SDK | Injects realistic failures |
 | `agent/` | Python, FastAPI, Pydantic, OpenAI API | Investigates incidents, proposes fixes |
 | `evals/` | Python | Replays recorded incidents and grades the agent |

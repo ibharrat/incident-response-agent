@@ -1,0 +1,8 @@
+# Entry point for the whole local system. From the repo root run:  docker compose up -d
+# Each part of the system keeps its own compose file; this file just includes them,
+# so everything starts together on one shared network.
+
+include:
+  - path: demo-store/compose.yml
+    env_file: .env          # secrets live in the root .env (gitignored)
+  # - path: observability/compose.yml   (step 1.4)

@@ -12,7 +12,8 @@
 - [x] 0.3 GitHub repo: https://github.com/ibharrat/incident-response-agent (public)
 
 ## Phase 1 — Demo system (next)
-- [ ] 1.1 Docker Compose skeleton + Postgres
+- [x] 1.1 Docker Compose skeleton + Postgres (demo-store/compose.yml, included from root docker-compose.yml)
+  - Verified: healthy, init.sql ran, CHECK constraint blocks negative stock, data survives container recreate
 - [ ] 1.2 orders-api (Python/FastAPI)
 - [ ] 1.3 inventory-svc (Go)
 - [ ] 1.4 Structured JSON logs + Prometheus metrics
@@ -28,6 +29,12 @@
 - Tool choice is driven by the latest evidence + tool descriptions + system prompt.
 - Tool definitions are JSON Schema sent every request; generated from Pydantic classes.
 - Pydantic: validation at untrusted boundaries (2017, made famous by FastAPI); model output is untrusted input.
+
+## Decisions for later phases
+- Showcase plan: README with demo GIF/video + results table (primary); free read-only live
+  dashboard on Vercel replaying real recorded investigations (no live OpenAI calls); full AWS
+  stack brought up on demand with terraform apply for live interview demos, then destroyed.
+- Phase 5 therefore needs a read-only "replay" mode in the dashboard.
 
 ## Later phases
 1 demo services · 2 chaos script · 3 agent v1 · 4 evals · 5 dashboard · 6 AWS · 7 ship/resume

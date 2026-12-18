@@ -1,0 +1,23 @@
+# The demo store: the system that breaks. Pulled in by the root docker-compose.yml.
+# Paths here are relative to this folder (demo-store/).
+
+services:
+  postgres:
+    image: postgres:17-alpine            # official image, small Alpine Linux variant
+    environment:                         # values come from the .env file
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data                     # keep data across restarts
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # run once on first start (read-only)
+    healthcheck:                         # "is the database ready to accept connections?"
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: on-failure
+    # No "ports:" on purpose: only containers on this network can reach the database.
+
+volumes:
+  pgdata:                                # named volume, managed by Docker
