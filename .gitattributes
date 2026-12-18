@@ -1,0 +1,2 @@
+# Use Linux line endings (LF) everywhere: our code runs in Linux containers
+* text=auto eol=lf
