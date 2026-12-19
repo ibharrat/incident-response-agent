@@ -6,6 +6,18 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 
 > Status: in development. See [PROGRESS.md](PROGRESS.md).
 
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| **AI agent** | Python, OpenAI API (tool calling, structured outputs), Pydantic |
+| **Backend services** | Python (FastAPI), Go (net/http, pgx) |
+| **Frontend** | Next.js, React, TypeScript |
+| **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
+| **Observability** | Structured JSON logging, Prometheus, cAdvisor, Amazon CloudWatch |
+| **Infrastructure** | Docker, Docker Compose, Terraform, AWS (ECS Fargate, ECR, RDS, VPC, IAM, Secrets Manager) |
+| **CI/CD and testing** | GitHub Actions, pytest, automated eval suite with graders |
+
 ## Architecture
 
 ```
