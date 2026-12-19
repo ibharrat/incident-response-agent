@@ -14,7 +14,13 @@
 ## Phase 1 — Demo system (next)
 - [x] 1.1 Docker Compose skeleton + Postgres (demo-store/compose.yml, included from root docker-compose.yml)
   - Verified: healthy, init.sql ran, CHECK constraint blocks negative stock, data survives container recreate
-- [ ] 1.2 orders-api (Python/FastAPI)
+- [x] 1.2 orders-api (Python/FastAPI): POST /orders, GET /orders/{id}, GET /health
+  - Decisions (Ian): out of stock -> save 'rejected' + 409; inventory down -> 503, save nothing;
+    save fails after reserve -> release stock (compensating action); plain SQL with psycopg
+  - Contract inventory-svc must meet: POST /reserve {sku, qty} -> 200 / 409 out of stock /
+    404 unknown sku; POST /release {sku, qty}
+  - Verified: healthy; qty -5 -> 422; valid order -> 503 (no inventory yet), 0 rows saved
+  - Found: unknown-host DNS lookup takes ~4s and isn't covered by the httpx timeout
 - [ ] 1.3 inventory-svc (Go)
 - [ ] 1.4 Structured JSON logs + Prometheus metrics
 - [ ] 1.5 load-gen (fake traffic)
@@ -35,6 +41,9 @@
   dashboard on Vercel replaying real recorded investigations (no live OpenAI calls); full AWS
   stack brought up on demand with terraform apply for live interview demos, then destroyed.
 - Phase 5 therefore needs a read-only "replay" mode in the dashboard.
+- No storefront UI for the demo store (loadgen is the customer; FastAPI /docs for manual tests).
+  Instead the dashboard gets a "System" panel: per-service status, orders/sec and error-rate
+  chart from Prometheus, and a "Run chaos scenario" button for live demos.
 
 ## Later phases
 1 demo services · 2 chaos script · 3 agent v1 · 4 evals · 5 dashboard · 6 AWS · 7 ship/resume

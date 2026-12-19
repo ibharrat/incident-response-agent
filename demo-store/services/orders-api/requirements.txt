@@ -1,0 +1,4 @@
+fastapi>=0.115           # the web framework (uses Pydantic for validation)
+uvicorn[standard]>=0.30  # the server that runs the FastAPI app
+psycopg[binary,pool]>=3.2  # Postgres driver + connection pool
+httpx>=0.27              # HTTP client for calling inventory-svc

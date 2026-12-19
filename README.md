@@ -9,29 +9,35 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 ## Architecture
 
 ```
-                 ┌─────────────── DEMO SYSTEM (the thing that breaks) ───────────────┐
- load-gen ──►    │  orders-api (Python/FastAPI) ──► inventory-svc (Go) ──► Postgres   │
- (fake traffic)  │        │ JSON logs + metrics        │ JSON logs + metrics          │
-                 └────────┼────────────────────────────┼──────────────────────────────┘
-       chaos.py ──breaks──┘                            │
-                          ▼                            ▼
-                 ┌──────────── TELEMETRY ────────────┐
-                 │  logs · metrics (Prometheus) ·    │   ◄── alert rule fires
-                 │  deploy history                   │          │
-                 └──────────────▲────────────────────┘          ▼
-                                │ tools read from here   ┌────────────────────────┐
-                                └────────────────────────│  AGENT API (FastAPI)   │
-                                                         │  OpenAI tool-calling   │
-                                                         │  loop → root-cause     │
-                                                         │  report + fix proposal │
-                                                         └──────────┬─────────────┘
-                                                                    ▼
-                                    ┌──────────────┐      ┌──────────────────────┐
-                                    │  DASHBOARD   │◄────►│  Postgres (agent DB) │
-                                    │  (Next.js)   │      │  incidents, steps,   │
-                                    │  approve/    │      │  proposals, approvals│
-                                    │  reject      │      └──────────────────────┘
-                                    └──────────────┘
+ load-gen ──orders──►┌─────────── DEMO STORE (the system that breaks) ───────────┐
+                     │                                                           │
+ chaos.py ──breaks──►│   orders-api (Python) ──────► inventory-svc (Go)          │
+                     │            │                        │                     │
+                     │            └──────► Postgres ◄──────┘                     │
+                     │                                                           │
+                     └─────────────────────────────┬─────────────────────────────┘
+                                                   │ emits JSON logs, metrics,
+                                                   │ container status; deploy.py
+                                                   ▼ records every change
+                     ┌───────────────── TELEMETRY (the evidence) ────────────────┐
+                     │  container logs · Prometheus metrics · container status · │
+                     │  deploy history                                           │
+                     └──────────────┬─────────────────────────────▲──────────────┘
+                   alert rule fires │                             │ tools READ the
+                    POST /incidents │                             │ evidence (read-only)
+                                    ▼                             │
+                     ┌─────────────────────── AGENT API (FastAPI) ───────────────┐
+                     │  OpenAI tool-calling loop → root-cause report + proposed  │
+                     │  fix. Never touches the store directly.                   │
+                     └─────────────────────────────┬─────────────────────────────┘
+                                                   ▼ saves report as "pending"
+                     ┌─────────────────────┐   ┌───────────────────────────────┐
+                     │ DASHBOARD (Next.js) │◄─►│ Postgres (agent DB)           │
+                     │ human approves fix  │   │ incidents · steps · approvals │
+                     └──────────┬──────────┘   └───────────────────────────────┘
+                                │
+                                └─ approved fix only ─► executor ─► Docker restarts or
+                                                                    rolls back the store
 ```
 
 ## How an incident flows
