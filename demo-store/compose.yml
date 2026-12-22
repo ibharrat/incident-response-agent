@@ -38,5 +38,21 @@ services:
       retries: 3
     restart: on-failure
 
+  inventory-svc:
+    build: ./services/inventory-svc
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"            # dev convenience so you can test it directly; internal-only in AWS
+    healthcheck:
+      test: ["CMD", "/inventory-svc", "healthcheck"]   # the binary checks itself (no curl in the image)
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: on-failure
+
 volumes:
   pgdata:                                # named volume, managed by Docker

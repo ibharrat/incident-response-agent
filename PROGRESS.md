@@ -11,7 +11,7 @@
   - Ian to review README and ask about anything he can't explain yet
 - [x] 0.3 GitHub repo: https://github.com/ibharrat/incident-response-agent (public)
 
-## Phase 1 — Demo system (next)
+## Phase 1 — Demo system (in progress)
 - [x] 1.1 Docker Compose skeleton + Postgres (demo-store/compose.yml, included from root docker-compose.yml)
   - Verified: healthy, init.sql ran, CHECK constraint blocks negative stock, data survives container recreate
 - [x] 1.2 orders-api (Python/FastAPI): POST /orders, GET /orders/{id}, GET /health
@@ -21,8 +21,20 @@
     404 unknown sku; POST /release {sku, qty}
   - Verified: healthy; qty -5 -> 422; valid order -> 503 (no inventory yet), 0 rows saved
   - Found: unknown-host DNS lookup takes ~4s and isn't covered by the httpx timeout
-- [ ] 1.3 inventory-svc (Go)
-- [ ] 1.4 Structured JSON logs + Prometheus metrics
+- [x] 1.3 inventory-svc (Go): GET /stock/{sku}, POST /reserve, POST /release, GET /health
+  - Claude wrote the skeleton, go.mod/go.sum (pgx v5), multi-stage distroless Dockerfile (22 MB,
+    binary has a `healthcheck` subcommand), compose block (127.0.0.1:8080).
+  - Ian wrote `reserve`: atomic `UPDATE ... WHERE sku = $2 AND stock >= $1`; if 0 rows, a second
+    lookup (his choice: Exec + RowsAffected on a SELECT, instead of QueryRow + pgx.ErrNoRows)
+    separates 404 unknown from 409 sold out; both DB errors logged separately -> 500.
+  - Verified 2026-12-21: direct 200/409/404/400 (bad qty, broken JSON), stock drops and release
+    restores it; order via orders-api -> 201 + 'confirmed' row; stock forced to 5, order 6 ->
+    409 + 'rejected' row (stock restored to 40000 after).
+  - Found: with Postgres stopped, /health answers 503 within 2s, but /reserve has no DB timeout of
+    its own: it hung until the client gave up (curl, 10s), then logged `context canceled`.
+    orders-api's 2s INVENTORY_TIMEOUT_S hides this from customers (they get 503). Candidate fix:
+    context.WithTimeout per DB call. Also a realistic clue for the agent in Phase 2/3.
+- [ ] 1.4 Structured JSON logs + Prometheus metrics ← **NEXT STEP**
 - [ ] 1.5 load-gen (fake traffic)
 
 ## Concepts covered (Ian can explain these)
@@ -36,11 +48,33 @@
 - Tool definitions are JSON Schema sent every request; generated from Pydantic classes.
 - Pydantic: validation at untrusted boundaries (2017, made famous by FastAPI); model output is untrusted input.
 
+- Go basics: `:=`, multiple return values, `if err != nil { ...; return }`, handlers (w, r),
+  methods `(s *server)`, structs + JSON tags, Capitalized = public (why fields are SKU/Qty),
+  pointers `&x`/`*T`, defer, maps, unused variables are compile errors.
+- go.mod (module name + deps, direct vs indirect), go.sum (hashes checked at BUILD time against
+  tampered libraries — not on requests). Import paths = where the code lives; module proxy.
+- Service-to-service trust here = network isolation; TLS/mTLS/signing are separate tools.
+- Services talk to each other over HTTP; to Postgres over SQL (drivers psycopg / pgx).
+- FastAPI (HTTPException, JSONResponse) = server side; httpx = client side. Go's net/http does both.
+- Why Go for inventory-svc: resume gap (Upwind, Runpod), fits small fast services, cloud tools are
+  Go; Python where the AI ecosystem is. Mixed languages make the agent's evidence more varied.
+- Reserve = take stock immediately (real stores: hold then deduct; we have no payments).
+  Release = add the qty back (compensating action); stock is just a per-row counter.
+- HTTP: request (method, path, headers, body stream, context) vs response (status YOU choose,
+  headers, body); ResponseWriter order headers -> WriteHeader -> Write; one response per request.
+- http.Status* constants are named ints; 2xx writeJSON vs 4xx/5xx writeError; 409 vs 404 vs 500.
+- SQL: $1/$2 are positional placeholders (prevent injection); WHERE picks rows before SET;
+  command tag ("UPDATE 1") -> RowsAffected; Exec vs QueryRow+Scan; viewing data with psql.
+- Go: `if x := f(); cond` scope, shadowing with := in inner blocks, err is only a convention,
+  Printf verbs %s %d %v, pointers (&/*) and why Scan/Decode need them, name-then-type fields.
+
 ## Decisions for later phases
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live
   dashboard on Vercel replaying real recorded investigations (no live OpenAI calls); full AWS
   stack brought up on demand with terraform apply for live interview demos, then destroyed.
 - Phase 5 therefore needs a read-only "replay" mode in the dashboard.
+- Phase 6: pin Python dependencies with hashes (uv or pip-tools lock file) for orders-api and
+  the agent; requirements.txt currently uses >= ranges with no hash checking (Go has go.sum).
 - No storefront UI for the demo store (loadgen is the customer; FastAPI /docs for manual tests).
   Instead the dashboard gets a "System" panel: per-service status, orders/sec and error-rate
   chart from Prometheus, and a "Run chaos scenario" button for live demos.
