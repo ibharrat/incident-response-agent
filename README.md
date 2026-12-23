@@ -82,7 +82,7 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 ```
 docker-compose.yml            starts everything (includes the two compose files below)
 demo-store/                   THE SYSTEM THAT BREAKS
-  compose.yml                 postgres, orders-api, inventory-svc
+  compose.yml                 postgres, orders-api, inventory-svc, load-gen
   db/init.sql                 tables and starting stock
   services/orders-api/        Python
     main.py                   endpoints and database code
@@ -92,6 +92,7 @@ demo-store/                   THE SYSTEM THAT BREAKS
     main.go                   endpoints and database code
     logging.go                middleware: request ID, JSON logs, calls metrics.go
     metrics.go                request counter and duration histogram
+  load-gen/main.py            fake customers: about 2 orders per second
 observability/                COLLECTS THE EVIDENCE
   compose.yml                 the Prometheus container
   prometheus.yml              which services to collect from, and how often
@@ -100,6 +101,32 @@ docs/experiments.md           what was tested, measured and learned
 ```
 
 Local pages: orders-api <http://localhost:8000/docs> · Prometheus <http://localhost:9090>
+
+### Running it and resetting the data
+
+```
+docker compose up -d --build        # start everything (needs .env, see .env.example)
+docker compose stop load-gen        # pause the fake customers when not testing
+docker compose start load-gen
+```
+
+Orders, stock and metrics are stored in Docker volumes (`pgdata`, `promdata`), not inside the
+containers, so they survive restarts:
+
+| Command | Orders and stock | Metrics history |
+|---|---|---|
+| `docker compose restart`, or `stop` / `start` | kept | kept |
+| `docker compose down`, then `up -d` | kept | kept |
+| `docker compose down -v`, then `up -d` | **erased**, `init.sql` runs again | **erased** |
+
+To reset only the store and keep the metrics, pause load-gen, run this, then start it again:
+
+```
+docker compose exec postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c "TRUNCATE orders RESTART IDENTITY; UPDATE products SET stock = 100000"'
+```
+
+Left running nonstop, load-gen sells out the lowest-stock product in about two days, and orders
+for it then return 409.
 
 ## Agent tools
 

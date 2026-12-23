@@ -54,5 +54,17 @@ services:
       retries: 3
     restart: on-failure
 
+  load-gen:                              # fake customers; pause with: docker compose stop load-gen
+    build: ./load-gen
+    environment:
+      TARGET_URL: http://orders-api:8000
+      ORDERS_PER_SECOND: "2"
+      BAD_ORDER_SHARE: "0.05"            # 5% customer mistakes (404 and 422)
+    depends_on:
+      orders-api:
+        condition: service_healthy
+    init: true                           # lets the script stop immediately on "docker compose stop"
+    restart: on-failure
+
 volumes:
   pgdata:                                # named volume, managed by Docker

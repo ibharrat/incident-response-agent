@@ -11,7 +11,7 @@
   - Ian to review README and ask about anything he can't explain yet
 - [x] 0.3 GitHub repo: https://github.com/ibharrat/incident-response-agent (public)
 
-## Phase 1 — Demo system (in progress)
+## Phase 1 — Demo system (done 2026-12-22)
 - [x] 1.1 Docker Compose skeleton + Postgres (demo-store/compose.yml, included from root docker-compose.yml)
   - Verified: healthy, init.sql ran, CHECK constraint blocks negative stock, data survives container recreate
 - [x] 1.2 orders-api (Python/FastAPI): POST /orders, GET /orders/{id}, GET /health
@@ -54,9 +54,18 @@
       for ~20s: error rate 0 -> ~75-88%, p95 ~0.05s -> ~2s, both recovering afterwards
     - Finding: `up` stayed 1 for both services in that outage; only error rate and latency showed it
     - Verified before commit: 26/26 checks (every endpoint, logs, metrics, DB outage, recovery)
-    - Checkpoint still open: why don't 404 and 409 count towards the error rate?
     - Later: cAdvisor for container CPU/memory (the agent needs it for the out-of-memory scenario)
-- [ ] 1.5 load-gen (fake traffic) ← **NEXT STEP** (one short script in demo-store/)
+- [x] 1.5 load-gen (Claude wrote): Python/asyncio in its own container (demo-store/load-gen/)
+  - ~2 orders/s with random gaps, ~5% customer mistakes (404/422); a JSON summary every 10s
+  - Verified: error rate 0% in normal traffic despite the bad orders; ~31% ~15s into a Postgres outage;
+    load-gen kept running through it; stops in 1s
+  - Pause it when not testing (docker compose stop load-gen): SKU-006 sells out after ~2 days
+  - Data lives in Docker volumes: survives restarts and `down`, erased by `down -v` (see README)
+
+## Phase 2 — Chaos script ← **NEXT STEP**
+- Start with 2-3 of the 5 scenarios in the README; add the rest during evals.
+- Include a reset command so every chaos run starts from the same orders and stock.
+- Save the scripts and record each scenario in docs/experiments.md.
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
@@ -91,6 +100,8 @@
 - Logging: the app emits (JSON to stdout), the platform collects (Docker now, CloudWatch in Phase 6).
 - Timeouts: inner limit shorter than the caller's; covers slow queries as well as failed connections;
   without them stuck requests use up the connection pool (cascading failure).
+- 404/409 are not errors: the store is working correctly when it returns them.
+- Docker volumes hold the data, not the containers; `down -v` erases them.
 - Metrics: totals (counters) in the app's memory, Prometheus pulls them every 5s and stores them;
   `up` comes from Prometheus because a dead service can't report itself. Middleware is a separate
   file but the same process.
