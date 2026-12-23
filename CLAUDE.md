@@ -14,6 +14,8 @@ finds the root cause, and proposes a fix that a human must approve.
   and explains it. Explain the "why" for each step and stop at a checkpoint before moving on.
 - Never fix anything automatically: the agent only proposes fixes; a human approves.
 - Eval scores in this repo must be real measured numbers, never invented.
+- Record every experiment in `docs/experiments.md` (method, numbers, conclusion, limits), and save
+  the script that produced it.
 
 ## Where we are
 Read `PROGRESS.md` at the start of a session; update it when a step is finished.

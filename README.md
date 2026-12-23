@@ -96,6 +96,7 @@ observability/                COLLECTS THE EVIDENCE
   compose.yml                 the Prometheus container
   prometheus.yml              which services to collect from, and how often
   queries.md                  error rate, latency and traffic queries
+docs/experiments.md           what was tested, measured and learned
 ```
 
 Local pages: orders-api <http://localhost:8000/docs> · Prometheus <http://localhost:9090>
@@ -148,6 +149,8 @@ check whether the agent identified it. The score is tracked across agent version
 | Agent version | Root-cause accuracy | Notes |
 |---|---|---|
 | — | not measured yet | |
+
+Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
 
 ## Roadmap
 
