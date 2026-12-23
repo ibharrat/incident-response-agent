@@ -6,6 +6,7 @@
 //	POST /reserve {sku, qty}      take stock for an order     200 / 409 out of stock / 404 / 400
 //	POST /release {sku, qty}      give reserved stock back    200 / 404 / 400
 //	GET  /health                  can we reach the database?  200 / 503
+//	GET  /metrics                 request totals for Prometheus
 package main
 
 import (
@@ -19,6 +20,7 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
 // dbTimeout is the total time one request may spend on the database. It must be
@@ -68,6 +70,7 @@ func main() {
 	mux.HandleFunc("POST /reserve", s.reserve)
 	mux.HandleFunc("POST /release", s.release)
 	mux.HandleFunc("GET /health", s.health)
+	mux.Handle("GET /metrics", promhttp.Handler()) // current totals, for Prometheus to read
 
 	srv := &http.Server{
 		Addr:              ":8080",

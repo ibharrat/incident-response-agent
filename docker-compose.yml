@@ -5,4 +5,4 @@
 include:
   - path: demo-store/compose.yml
     env_file: .env          # secrets live in the root .env (gitignored)
-  # - path: observability/compose.yml   (step 1.4)
+  - path: observability/compose.yml

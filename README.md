@@ -77,6 +77,29 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 | `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
 | `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 6) |
 
+### What's in the repo today
+
+```
+docker-compose.yml            starts everything (includes the two compose files below)
+demo-store/                   THE SYSTEM THAT BREAKS
+  compose.yml                 postgres, orders-api, inventory-svc
+  db/init.sql                 tables and starting stock
+  services/orders-api/        Python
+    main.py                   endpoints and database code
+    jsonlog.py                middleware: request ID, JSON logs, calls metrics.py
+    metrics.py                request counter and duration histogram
+  services/inventory-svc/     Go, same split
+    main.go                   endpoints and database code
+    logging.go                middleware: request ID, JSON logs, calls metrics.go
+    metrics.go                request counter and duration histogram
+observability/                COLLECTS THE EVIDENCE
+  compose.yml                 the Prometheus container
+  prometheus.yml              which services to collect from, and how often
+  queries.md                  error rate, latency and traffic queries
+```
+
+Local pages: orders-api <http://localhost:8000/docs> · Prometheus <http://localhost:9090>
+
 ## Agent tools
 
 | Tool | Kind | What it does |

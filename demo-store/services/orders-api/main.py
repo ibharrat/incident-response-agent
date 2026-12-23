@@ -15,8 +15,9 @@ from typing import Literal
 
 import httpx
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import JSONResponse
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
@@ -146,14 +147,25 @@ def create_order(req: OrderRequest):
 
 @app.get("/orders/{order_id}", response_model=Order)
 def get_order(order_id: int):
-    with pool.connection() as conn:
-        row = conn.execute(
-            "SELECT id, sku, qty, status, created_at FROM orders WHERE id = %s",
-            (order_id,),
-        ).fetchone()
+    try:
+        with pool.connection() as conn:
+            row = conn.execute(
+                "SELECT id, sku, qty, status, created_at FROM orders WHERE id = %s",
+                (order_id,),
+            ).fetchone()
+    except psycopg.Error as e:
+        log.error("failed to read order", extra={"fields": {
+            "order_id": order_id, "error": f"{type(e).__name__}: {e}"}})
+        raise HTTPException(503, "database unavailable")
     if row is None:
         raise HTTPException(404, f"order {order_id} not found")
     return Order(**row)
+
+
+@app.get("/metrics", include_in_schema=False)
+def metrics():
+    """Current totals in Prometheus's plain-text format (see metrics.py)."""
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
 
 
 @app.get("/health")

@@ -34,7 +34,7 @@
     its own: it hung until the client gave up (curl, 10s), then logged `context canceled`.
     orders-api's 2s INVENTORY_TIMEOUT_S hides this from customers (they get 503). Candidate fix:
     context.WithTimeout per DB call. Also a realistic clue for the agent in Phase 2/3.
-- [ ] 1.4 Structured JSON logs + Prometheus metrics (in progress: 1.4a done, 1.4b next)
+- [x] 1.4 Structured JSON logs + Prometheus metrics
   - Decisions (Ian): shared X-Request-ID across services; log every request except successful
     /health and /metrics; fix the inventory-svc DB timeout now
   - [x] 1.4a logging (Claude): orders-api/jsonlog.py, inventory-svc/logging.go, same field names.
@@ -45,10 +45,18 @@
     `context deadline exceeded` / `statement timeout`, and stock is released when the save fails
   - [x] 1.4a checkpoint: Ian explained why the inner timeout must be shorter than the caller's.
     Still open: how to find one failed order's log lines across both services (request_id)
-  - Known gaps: GET /orders/{id} returns a plain 500 when the DB is down (POST gives a clean 503);
-    if inventory's reply is lost after a reserve, the stock stays reserved (fix: idempotency key)
-  - [ ] 1.4b /metrics in both services + Prometheus container (observability/compose.yml) ← **NEXT STEP**
-- [ ] 1.5 load-gen (fake traffic)
+  - Known gaps: if inventory's reply is lost after a reserve, the stock stays reserved (fix: idempotency key)
+  - [x] 1.4b metrics (Claude wrote and explained each step)
+    - [x] orders-api /metrics (metrics.py), called from the middleware in jsonlog.py
+    - [x] inventory-svc /metrics (metrics.go): same names, labels and buckets
+    - [x] Prometheus v3.17.0 container (observability/), scrapes both every 5s, keeps 7 days
+    - [x] PromQL queries (observability/queries.md). Verified with ~4 orders/s and Postgres stopped
+      for ~20s: error rate 0 -> ~75-88%, p95 ~0.05s -> ~2s, both recovering afterwards
+    - Finding: `up` stayed 1 for both services in that outage; only error rate and latency showed it
+    - Verified before commit: 26/26 checks (every endpoint, logs, metrics, DB outage, recovery)
+    - Checkpoint still open: why don't 404 and 409 count towards the error rate?
+    - Later: cAdvisor for container CPU/memory (the agent needs it for the out-of-memory scenario)
+- [ ] 1.5 load-gen (fake traffic) ← **NEXT STEP** (one short script in demo-store/)
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
@@ -83,6 +91,9 @@
 - Logging: the app emits (JSON to stdout), the platform collects (Docker now, CloudWatch in Phase 6).
 - Timeouts: inner limit shorter than the caller's; covers slow queries as well as failed connections;
   without them stuck requests use up the connection pool (cascading failure).
+- Metrics: totals (counters) in the app's memory, Prometheus pulls them every 5s and stores them;
+  `up` comes from Prometheus because a dead service can't report itself. Middleware is a separate
+  file but the same process.
 
 ## Decisions for later phases
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live

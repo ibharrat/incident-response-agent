@@ -1,0 +1,25 @@
+# Observability: collects evidence about the demo store. Pulled in by the root
+# docker-compose.yml. Paths here are relative to this folder (observability/).
+
+services:
+  prometheus:
+    image: prom/prometheus:v3.17.0       # ready-made image: we only supply the config
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d # delete data older than a week
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - promdata:/prometheus             # keep collected data across restarts
+    ports:
+      - "127.0.0.1:9090:9090"            # web page at localhost:9090, this laptop only
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: on-failure
+    # No depends_on: Prometheus should keep running, and notice, when a service is down.
+
+volumes:
+  promdata:

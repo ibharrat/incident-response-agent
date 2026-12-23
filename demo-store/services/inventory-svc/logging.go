@@ -45,7 +45,7 @@ func (r *statusRecorder) WriteHeader(status int) {
 	r.ResponseWriter.WriteHeader(status)
 }
 
-// logRequests is middleware: it wraps every handler and logs one line per request.
+// logRequests is middleware: it wraps every handler then logs and counts each request.
 func logRequests(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// Reuse the caller's ID so both services' lines match. Make one if it's missing.
@@ -58,10 +58,15 @@ func logRequests(next http.Handler) http.Handler {
 
 		rec := &statusRecorder{ResponseWriter: w, status: http.StatusOK}
 		start := time.Now()
-		next.ServeHTTP(rec, r.WithContext(ctx))
+		r = r.WithContext(ctx)
+		next.ServeHTTP(rec, r)
+		took := time.Since(start)
 
 		// Health checks and metrics repeat every few seconds: log them only when they fail.
 		quiet := r.URL.Path == "/health" || r.URL.Path == "/metrics"
+		if !quiet {
+			recordRequest(r, rec.status, took)
+		}
 		if quiet && rec.status < 400 {
 			return
 		}
@@ -75,7 +80,7 @@ func logRequests(next http.Handler) http.Handler {
 			"method", r.Method,
 			"path", r.URL.Path,
 			"status", rec.status,
-			"duration_ms", float64(time.Since(start).Microseconds())/1000,
+			"duration_ms", float64(took.Microseconds())/1000,
 		)
 	})
 }

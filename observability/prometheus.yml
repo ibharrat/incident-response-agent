@@ -1,0 +1,15 @@
+# What Prometheus collects, and how often.
+
+global:
+  scrape_interval: 5s        # visit every service's /metrics this often (default is 1m)
+
+scrape_configs:
+  # job_name becomes a label on every number collected: {job="orders-api"}.
+  # The hostnames are the service names in demo-store/compose.yml (Docker's DNS).
+  - job_name: orders-api
+    static_configs:
+      - targets: ["orders-api:8000"]
+
+  - job_name: inventory-svc
+    static_configs:
+      - targets: ["inventory-svc:8080"]

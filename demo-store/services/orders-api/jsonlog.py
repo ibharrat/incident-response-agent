@@ -13,6 +13,8 @@ import uuid
 from contextvars import ContextVar
 from datetime import datetime, timezone
 
+from metrics import record_request
+
 SERVICE = "orders-api"
 QUIET_PATHS = {"/health", "/metrics"}   # polled every few seconds; logged only when they fail
 
@@ -54,7 +56,7 @@ def setup_logging() -> None:
 
 
 class RequestLogMiddleware:
-    """Wraps every request: gives it an ID, times it, and logs one line at the end."""
+    """Wraps every request: gives it an ID, times it, then logs and counts it at the end."""
 
     def __init__(self, app):
         self.app = app
@@ -79,6 +81,13 @@ class RequestLogMiddleware:
         try:
             await self.app(scope, receive, send_and_note_status)
         finally:
+            seconds = time.perf_counter() - start
+            if scope["path"] not in QUIET_PATHS:
+                # Use the route pattern "/orders/{order_id}", not the real path "/orders/57":
+                # otherwise every order would create its own new metric.
+                route = scope.get("route")
+                record_request(scope["method"], route.path if route else "unmatched",
+                               status, seconds)
             if status >= 400 or scope["path"] not in QUIET_PATHS:
                 level = (logging.ERROR if status >= 500
                          else logging.WARNING if status >= 400 else logging.INFO)
@@ -86,5 +95,5 @@ class RequestLogMiddleware:
                     "method": scope["method"],
                     "path": scope["path"],
                     "status": status,
-                    "duration_ms": round((time.perf_counter() - start) * 1000, 1),
+                    "duration_ms": round(seconds * 1000, 1),
                 }})
