@@ -8,7 +8,6 @@ Flow for POST /orders:
   4. Return the saved order                     (201)
 """
 
-import logging
 import os
 from contextlib import asynccontextmanager
 from datetime import datetime
@@ -22,18 +21,28 @@ from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel, Field
 
-log = logging.getLogger("orders-api")  # becomes structured JSON logging in step 1.4
+from jsonlog import RequestLogMiddleware, log, request_id, setup_logging
+
+setup_logging()
 
 # ---------------------------------------------------------------- configuration
 # Read from environment variables (set in compose.yml), never hard-coded.
 DATABASE_URL = os.environ["DATABASE_URL"]
 INVENTORY_URL = os.environ.get("INVENTORY_URL", "http://inventory-svc:8080")
 INVENTORY_TIMEOUT_S = float(os.environ.get("INVENTORY_TIMEOUT_S", "2"))
+DB_TIMEOUT_S = float(os.environ.get("DB_TIMEOUT_S", "2"))
 
 # A pool keeps a few database connections open and reuses them,
 # instead of opening a new connection (slow) for every request.
-pool = ConnectionPool(DATABASE_URL, min_size=1, max_size=10, open=False,
-                      kwargs={"row_factory": dict_row})  # rows come back as dicts
+pool = ConnectionPool(
+    DATABASE_URL, min_size=1, max_size=10, open=False,
+    timeout=DB_TIMEOUT_S,             # max wait for a connection (the default is 30s)
+    kwargs={
+        "row_factory": dict_row,      # rows come back as dicts
+        # Postgres itself cancels any query that runs longer than this (milliseconds).
+        "options": f"-c statement_timeout={int(DB_TIMEOUT_S * 1000)}",
+    },
+)
 
 # One shared HTTP client for inventory-svc. The timeout is what turns
 # "inventory-svc is hanging" into a fast 503 instead of a frozen orders-api.
@@ -49,6 +58,19 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="orders-api", lifespan=lifespan)
+app.add_middleware(RequestLogMiddleware)   # request IDs + one log line per request
+
+
+def call_inventory(path: str, req: "OrderRequest") -> httpx.Response:
+    """POST to inventory-svc, passing our request ID so its log lines match ours."""
+    return inventory.post(path, json=req.model_dump(),
+                          headers={"X-Request-ID": request_id.get() or ""})
+
+
+def log_failure(msg: str, req: "OrderRequest", error: object) -> None:
+    """Record WHY a request failed; the customer only sees a short message."""
+    detail = f"{type(error).__name__}: {error}" if isinstance(error, Exception) else str(error)
+    log.error(msg, extra={"fields": {"sku": req.sku, "qty": req.qty, "error": detail}})
 
 
 # ---------------------------------------------------------------- data shapes (Pydantic)
@@ -81,11 +103,11 @@ def save_order(req: OrderRequest, status: str) -> Order:
 def release_stock(req: OrderRequest) -> None:
     """Compensating action: undo a reserve whose order could not be saved."""
     try:
-        inventory.post("/release", json=req.model_dump()).raise_for_status()
-    except httpx.HTTPError:
+        call_inventory("/release", req).raise_for_status()
+    except httpx.HTTPError as e:
         # Nothing more we can do here; the stock stays reserved. A real system would
         # retry from a queue. We log it so the problem is at least visible.
-        log.error("failed to release stock for %s x%d", req.sku, req.qty)
+        log_failure("failed to release stock", req, e)
 
 
 # ---------------------------------------------------------------- endpoints
@@ -93,8 +115,9 @@ def release_stock(req: OrderRequest) -> None:
 def create_order(req: OrderRequest):
     # Step 2: reserve the stock in inventory-svc
     try:
-        resp = inventory.post("/reserve", json=req.model_dump())
+        resp = call_inventory("/reserve", req)
     except httpx.HTTPError as e:   # connection refused, DNS failure, timeout...
+        log_failure("inventory-svc call failed", req, e)
         raise HTTPException(503, f"inventory-svc unavailable ({type(e).__name__})")
 
     if resp.status_code == 404:
@@ -103,17 +126,20 @@ def create_order(req: OrderRequest):
     if resp.status_code == 409:
         try:
             order = save_order(req, "rejected")   # keep a record of the lost sale
-        except psycopg.Error:
+        except psycopg.Error as e:
+            log_failure("failed to save rejected order", req, e)
             raise HTTPException(503, "database unavailable")
         return JSONResponse(status_code=409, content=order.model_dump(mode="json"))
 
     if resp.status_code != 200:
+        log_failure("inventory-svc returned an error", req, f"HTTP {resp.status_code}: {resp.text}")
         raise HTTPException(503, f"inventory-svc error (HTTP {resp.status_code})")
 
     # Step 3: stock is reserved, so save the order
     try:
         return save_order(req, "confirmed")
-    except psycopg.Error:
+    except psycopg.Error as e:
+        log_failure("failed to save order", req, e)
         release_stock(req)   # don't leave stock reserved for an order that doesn't exist
         raise HTTPException(503, "database unavailable; stock released")
 

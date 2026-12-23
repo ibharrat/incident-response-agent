@@ -12,7 +12,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -20,6 +20,11 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// dbTimeout is the total time one request may spend on the database. It must be
+// shorter than orders-api's 2s INVENTORY_TIMEOUT_S: that way we give up first and
+// log the real cause, instead of the caller hanging up ("context canceled").
+const dbTimeout = 1500 * time.Millisecond
 
 // server holds what every handler needs: here, just the database pool.
 type server struct {
@@ -39,15 +44,19 @@ func main() {
 		os.Exit(healthcheck())
 	}
 
+	setupLogging()
+
 	dbURL := os.Getenv("DATABASE_URL")
 	if dbURL == "" {
-		log.Fatal("DATABASE_URL is required") // fail fast at startup, like orders-api
+		slog.Error("DATABASE_URL is required")
+		os.Exit(1) // fail fast at startup, like orders-api
 	}
 
 	// A connection pool, same idea as orders-api's ConnectionPool.
 	pool, err := pgxpool.New(context.Background(), dbURL)
 	if err != nil {
-		log.Fatalf("create database pool: %v", err)
+		slog.Error("create database pool failed", "error", err)
+		os.Exit(1)
 	}
 	defer pool.Close() // runs when main() returns
 
@@ -62,11 +71,13 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              ":8080",
-		Handler:           mux,
-		ReadHeaderTimeout: 5 * time.Second, // don't let slow clients hold connections forever
+		Handler:           logRequests(mux), // every request passes through the logger first
+		ReadHeaderTimeout: 5 * time.Second,  // don't let slow clients hold connections forever
 	}
-	log.Printf("inventory-svc listening on %s", srv.Addr)
-	log.Fatal(srv.ListenAndServe()) // blocks forever unless the server fails
+	slog.Info("listening", "addr", srv.Addr)
+	err = srv.ListenAndServe() // blocks forever unless the server fails
+	slog.Error("server stopped", "error", err)
+	os.Exit(1)
 }
 
 // ------------------------------------------------------------------ handlers
@@ -74,8 +85,11 @@ func main() {
 func (s *server) getStock(w http.ResponseWriter, r *http.Request) {
 	sku := r.PathValue("sku")
 
+	ctx, cancel := context.WithTimeout(r.Context(), dbTimeout)
+	defer cancel()
+
 	var stock int
-	err := s.db.QueryRow(r.Context(),
+	err := s.db.QueryRow(ctx,
 		"SELECT stock FROM products WHERE sku = $1", sku, // $1 = safe placeholder (like %s in psycopg)
 	).Scan(&stock) // copy the result column into the stock variable
 
@@ -84,7 +98,7 @@ func (s *server) getStock(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		log.Printf("getStock %s: %v", sku, err)
+		logger(r.Context()).Error("getStock failed", "sku", sku, "error", err)
 		writeError(w, http.StatusInternalServerError, "database error")
 		return
 	}
@@ -108,18 +122,21 @@ func (s *server) reserve(w http.ResponseWriter, r *http.Request) {
 		return // decodeStockChange already sent a 400
 	}
 
-	tag, err := s.db.Exec(r.Context(),
+	ctx, cancel := context.WithTimeout(r.Context(), dbTimeout)
+	defer cancel()
+
+	tag, err := s.db.Exec(ctx,
 		"UPDATE products SET stock = stock - $1 WHERE sku = $2 AND stock >= $1", req.Qty, req.SKU)
 	if err != nil {
-		log.Printf("reserve %s x%d: %v", req.SKU, req.Qty, err)
+		logger(r.Context()).Error("reserve failed", "sku", req.SKU, "qty", req.Qty, "error", err)
 		writeError(w, http.StatusInternalServerError, "database error")
 		return
 	}
 	if tag.RowsAffected() == 0 {
-		itemExist, err2 := s.db.Exec(r.Context(),
+		itemExist, err2 := s.db.Exec(ctx, // same ctx: both queries share the 1.5s
 			"SELECT stock FROM products WHERE sku = $1", req.SKU)
 		if err2 != nil {
-			log.Printf("lookup %s x%d: %v", req.SKU, req.Qty, err2)
+			logger(r.Context()).Error("lookup failed", "sku", req.SKU, "qty", req.Qty, "error", err2)
 			writeError(w, http.StatusInternalServerError, "database error")
 			return
 		}
@@ -141,10 +158,13 @@ func (s *server) release(w http.ResponseWriter, r *http.Request) {
 		return // decodeStockChange already sent a 400
 	}
 
-	tag, err := s.db.Exec(r.Context(),
+	ctx, cancel := context.WithTimeout(r.Context(), dbTimeout)
+	defer cancel()
+
+	tag, err := s.db.Exec(ctx,
 		"UPDATE products SET stock = stock + $1 WHERE sku = $2", req.Qty, req.SKU)
 	if err != nil {
-		log.Printf("release %s x%d: %v", req.SKU, req.Qty, err)
+		logger(r.Context()).Error("release failed", "sku", req.SKU, "qty", req.Qty, "error", err)
 		writeError(w, http.StatusInternalServerError, "database error")
 		return
 	}
@@ -159,6 +179,7 @@ func (s *server) health(w http.ResponseWriter, r *http.Request) {
 	ctx, cancel := context.WithTimeout(r.Context(), 2*time.Second)
 	defer cancel()
 	if err := s.db.Ping(ctx); err != nil {
+		logger(ctx).Error("health check failed", "error", err)
 		writeError(w, http.StatusServiceUnavailable, "database unreachable")
 		return
 	}

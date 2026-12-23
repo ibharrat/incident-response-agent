@@ -34,7 +34,20 @@
     its own: it hung until the client gave up (curl, 10s), then logged `context canceled`.
     orders-api's 2s INVENTORY_TIMEOUT_S hides this from customers (they get 503). Candidate fix:
     context.WithTimeout per DB call. Also a realistic clue for the agent in Phase 2/3.
-- [ ] 1.4 Structured JSON logs + Prometheus metrics ← **NEXT STEP**
+- [ ] 1.4 Structured JSON logs + Prometheus metrics (in progress: 1.4a done, 1.4b next)
+  - Decisions (Ian): shared X-Request-ID across services; log every request except successful
+    /health and /metrics; fix the inventory-svc DB timeout now
+  - [x] 1.4a logging (Claude): orders-api/jsonlog.py, inventory-svc/logging.go, same field names.
+    Verified 2026-12-22: all lines valid JSON; IDs match across services for 201, 404 and DB-down
+  - [x] 1.4a DB timeouts (Claude, at Ian's request): inventory-svc 1.5s total per request
+    (context.WithTimeout); orders-api DB_TIMEOUT_S=2 for the connection wait and per query
+    (statement_timeout). Verified with locked tables and Postgres stopped: fails in ~1.5-2s, logs
+    `context deadline exceeded` / `statement timeout`, and stock is released when the save fails
+  - [x] 1.4a checkpoint: Ian explained why the inner timeout must be shorter than the caller's.
+    Still open: how to find one failed order's log lines across both services (request_id)
+  - Known gaps: GET /orders/{id} returns a plain 500 when the DB is down (POST gives a clean 503);
+    if inventory's reply is lost after a reserve, the stock stays reserved (fix: idempotency key)
+  - [ ] 1.4b /metrics in both services + Prometheus container (observability/compose.yml) ← **NEXT STEP**
 - [ ] 1.5 load-gen (fake traffic)
 
 ## Concepts covered (Ian can explain these)
@@ -67,6 +80,9 @@
   command tag ("UPDATE 1") -> RowsAffected; Exec vs QueryRow+Scan; viewing data with psql.
 - Go: `if x := f(); cond` scope, shadowing with := in inner blocks, err is only a convention,
   Printf verbs %s %d %v, pointers (&/*) and why Scan/Decode need them, name-then-type fields.
+- Logging: the app emits (JSON to stdout), the platform collects (Docker now, CloudWatch in Phase 6).
+- Timeouts: inner limit shorter than the caller's; covers slow queries as well as failed connections;
+  without them stuck requests use up the connection pool (cascading failure).
 
 ## Decisions for later phases
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live

@@ -13,7 +13,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py .
+COPY *.py ./
 
 # Don't run as root inside the container: if the app were compromised,
 # the attacker would have far fewer permissions.
@@ -22,4 +22,5 @@ USER appuser
 
 EXPOSE 8000
 # 0.0.0.0 = accept connections from other containers, not just from inside this one.
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# --no-access-log: jsonlog.py writes the request lines instead.
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
