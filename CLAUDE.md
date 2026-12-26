@@ -20,5 +20,8 @@ finds the root cause, and proposes a fix that a human must approve.
 ## Where we are
 Read `PROGRESS.md` at the start of a session; update it when a step is finished.
 
+**Next session:** go through `chaos/chaos.py` with Ian until he fully understands it at the code
+level. Don't start step 2.2 (slow database) before he says he does; then delete this note.
+
 ## Conventions
 - Secrets live in `.env` (gitignored). Never commit API keys.

@@ -73,7 +73,10 @@
     `Name or service not known`. Each failed order takes ~4s (DNS), so the error rate was still
     empty 10s after the crash
   - Checkpoint question for Ian: how can the agent tell a crash from a Postgres outage?
-- [ ] 2.2 slow database (table lock; consider Postgres `log_lock_waits` as a clue) ← **NEXT STEP**
+- [ ] 2.1 review: Ian understands chaos.py at the code level ← **NEXT STEP**
+  - Explained so far (not yet explained back): what each function does, the order of steps in reset,
+    `__name__`, dictionaries and f-strings, library vs framework, Docker API access, logs vs metrics
+- [ ] 2.2 slow database (table lock; consider Postgres `log_lock_waits` as a clue)
 - [ ] 2.3 deploy.py (records each change) + bad config scenario
 - [ ] 2.4 Run each scenario with a saved measuring script; record in docs/experiments.md
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
