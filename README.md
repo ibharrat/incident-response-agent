@@ -97,6 +97,7 @@ observability/                COLLECTS THE EVIDENCE
   compose.yml                 the Prometheus container
   prometheus.yml              which services to collect from, and how often
   queries.md                  error rate, latency and traffic queries
+chaos/chaos.py                breaks the store on purpose, and resets it
 docs/experiments.md           what was tested, measured and learned
 ```
 
@@ -119,10 +120,14 @@ containers, so they survive restarts:
 | `docker compose down`, then `up -d` | kept | kept |
 | `docker compose down -v`, then `up -d` | **erased**, `init.sql` runs again | **erased** |
 
-To reset only the store and keep the metrics, pause load-gen, run this, then start it again:
+To break the store, or to reset it and keep the metrics, use the chaos script:
 
 ```
-docker compose exec postgres sh -c 'psql -U $POSTGRES_USER -d $POSTGRES_DB -c "TRUNCATE orders RESTART IDENTITY; UPDATE products SET stock = 100000"'
+python -m venv .venv                                        # first time only
+.venv/Scripts/pip install -r chaos/requirements.txt         # first time only (Mac/Linux: .venv/bin/pip)
+.venv/Scripts/python chaos/chaos.py status                  # what state is each container in?
+.venv/Scripts/python chaos/chaos.py crash                   # kill inventory-svc
+.venv/Scripts/python chaos/chaos.py reset                   # undo it, clear orders, refill stock
 ```
 
 Left running nonstop, load-gen sells out the lowest-stock product in about two days, and orders

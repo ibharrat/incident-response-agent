@@ -62,10 +62,21 @@
   - Pause it when not testing (docker compose stop load-gen): SKU-006 sells out after ~2 days
   - Data lives in Docker volumes: survives restarts and `down`, erased by `down -v` (see README)
 
-## Phase 2 — Chaos script ← **NEXT STEP**
-- Start with 2-3 of the 5 scenarios in the README; add the rest during evals.
-- Include a reset command so every chaos run starts from the same orders and stock.
-- Save the scripts and record each scenario in docs/experiments.md.
+## Phase 2 — Chaos script (in progress)
+- Decisions (Ian): first scenarios are crash, slow database, bad config; crash = kill and stay down;
+  slow database = a forgotten transaction locking `products`; reset = undo the failure + reset data,
+  keep Prometheus history. Out of memory and disk full come later, during evals.
+- [x] 2.1 chaos/chaos.py (Claude wrote): `crash`, `reset`, `status`. Runs on the laptop from `.venv`
+  - Verified 2026-12-25 (one run): inventory-svc exited 137 and stayed down, `up` 0 within 10s,
+    orders-api error rate ~97% after 25s; reset took 14s and left all services healthy
+  - Found: inventory-svc logs nothing when killed; the clues are its exit code, `up`, and orders-api's
+    `Name or service not known`. Each failed order takes ~4s (DNS), so the error rate was still
+    empty 10s after the crash
+  - Checkpoint question for Ian: how can the agent tell a crash from a Postgres outage?
+- [ ] 2.2 slow database (table lock; consider Postgres `log_lock_waits` as a clue) ← **NEXT STEP**
+- [ ] 2.3 deploy.py (records each change) + bad config scenario
+- [ ] 2.4 Run each scenario with a saved measuring script; record in docs/experiments.md
+- Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
