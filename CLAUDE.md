@@ -4,7 +4,7 @@ An AI on-call agent that investigates failures in a small microservice system,
 finds the root cause, and proposes a fix that a human must approve.
 
 ## Stack
-- Agent API: Python, FastAPI, Pydantic, OpenAI API (tool calling + structured outputs)
+- Agent API: Python, FastAPI, Pydantic, Claude API (tool calling + structured outputs)
 - Demo services: Python (FastAPI) and one Go service, Postgres
 - Dashboard: Next.js + Postgres
 - Local: Docker Compose. Cloud (later): AWS via Terraform, ECS Fargate, CloudWatch, GitHub Actions
@@ -22,3 +22,5 @@ Read `PROGRESS.md` at the start of a session; update it when a step is finished.
 
 ## Conventions
 - Secrets live in `.env` (gitignored). Never commit API keys.
+- The agent script loads `ANTHROPIC_API_KEY` from `.env` itself. Never set it as a shell or system
+  variable, and never use `ant auth login` here: Claude Code could pick it up and bill the wrong account.

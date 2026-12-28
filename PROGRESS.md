@@ -94,7 +94,12 @@
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
 ## Phase 3 — Agent v1 ← **NEXT STEP: 3.1**
-- [ ] 3.1 agent/ folder, dependencies, OPENAI_API_KEY in .env (Claude; Ian creates the key)
+- Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
+  Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
+  baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
+- The API key belongs to a separate Console account with its own billing. It lives only in .env
+  (why: see Conventions in CLAUDE.md)
+- [ ] 3.1 agent/ folder, dependencies, one test call (Claude); Console account and ANTHROPIC_API_KEY in .env (Ian)
 - [ ] 3.2 four read-only tools: status, logs, metrics, recent changes (Claude writes and explains)
 - [ ] 3.3 report format: root cause, evidence, proposed fix (Ian, with help)
 - [ ] 3.4 agent loop (Ian writes it, with help)
@@ -142,7 +147,7 @@
 ## Decisions for later phases
 Written before the plan below was scoped down; where they differ, the plan wins (phase numbers too).
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live
-  dashboard on Vercel replaying real recorded investigations (no live OpenAI calls); full AWS
+  dashboard on Vercel replaying real recorded investigations (no live Claude calls); full AWS
   stack brought up on demand with terraform apply for live interview demos, then destroyed.
 - Phase 5 therefore needs a read-only "replay" mode in the dashboard.
 - Phase 6: pin Python dependencies with hashes (uv or pip-tools lock file) for orders-api and
@@ -159,7 +164,7 @@ Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a 
 3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
    thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
 4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
-5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no OpenAI calls)
+5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no Claude calls)
 6. Phase 7, AWS, kept small: ECS Fargate, Terraform, CloudWatch, GitHub Actions. Set a billing alert
    first; destroy after each demo. No Kubernetes, no multiple environments.
 

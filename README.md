@@ -10,7 +10,7 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 
 | Area | Technologies |
 |---|---|
-| **AI agent** | Python, OpenAI API (tool calling, structured outputs), Pydantic |
+| **AI agent** | Python, Claude API (tool calling, structured outputs), Pydantic |
 | **Backend services** | Python (FastAPI), Go (net/http, pgx) |
 | **Frontend** | Next.js, React, TypeScript |
 | **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
@@ -41,7 +41,7 @@ This is the full design. The first version is smaller: see the [roadmap](#roadma
                     POST /incidents │                             │ evidence (read-only)
                                     ▼                             │
                      ┌─────────────────────── AGENT API (FastAPI) ───────────────┐
-                     │  OpenAI tool-calling loop → root-cause report + proposed  │
+                     │  Claude tool-calling loop → root-cause report + proposed  │
                      │  fix. Never touches the store directly.                   │
                      └─────────────────────────────┬─────────────────────────────┘
                                                    ▼ saves report as "pending"
@@ -74,7 +74,7 @@ This is the full design. The first version is smaller: see the [roadmap](#roadma
 | `demo-store/services/inventory-svc` | Go | Demo service: tracks stock in Postgres |
 | `observability/` | Prometheus, cAdvisor | Collects the metrics the agent reads |
 | `chaos/` | Python, Docker SDK | Injects realistic failures |
-| `agent/` | Python, FastAPI, Pydantic, OpenAI API | Investigates incidents, proposes fixes |
+| `agent/` | Python, FastAPI, Pydantic, Claude API | Investigates incidents, proposes fixes |
 | `evals/` | Python | Replays recorded incidents and grades the agent |
 | `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
 | `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 7) |
