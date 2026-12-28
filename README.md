@@ -185,9 +185,10 @@ The first version covers crash, slow database and bad config. Out of memory and 
 A suite of recorded incidents, each with a known root cause and automated graders that
 check whether the agent identified it. The score is tracked across agent versions.
 
-| Agent version | Root-cause accuracy | Notes |
-|---|---|---|
-| — | not measured yet | |
+| Agent version | Model | Root-cause accuracy | Cost per incident | Notes |
+|---|---|---|---|---|
+| v1 | Claude Haiku 5.5 | not measured yet | not measured yet | low-cost baseline |
+| v1 | larger Claude model (to be chosen) | not measured yet | not measured yet | same recordings, for comparison |
 
 Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
 
