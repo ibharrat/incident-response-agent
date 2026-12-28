@@ -19,6 +19,9 @@ node_modules/
 *.tfstate.*
 *.tfvars
 
+# written by demo-store/deploy.py
+demo-store/deploys.jsonl
+
 # os / editors
 .DS_Store
 Thumbs.db

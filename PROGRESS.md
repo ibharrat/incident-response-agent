@@ -62,7 +62,7 @@
   - Pause it when not testing (docker compose stop load-gen): SKU-006 sells out after ~2 days
   - Data lives in Docker volumes: survives restarts and `down`, erased by `down -v` (see README)
 
-## Phase 2 — Chaos script (in progress)
+## Phase 2 — Chaos script (built 2026-12-27)
 - Decisions (Ian): first scenarios are crash, slow database, bad config; crash = kill and stay down;
   slow database = a forgotten transaction locking `products`; reset = undo the failure + reset data,
   keep Prometheus history. Out of memory and disk full come later, during evals.
@@ -78,10 +78,27 @@
     volumes vs containers, crash vs Postgres outage (`up`, exit code, error type)
   - Finding: just after reset, a 1-minute average still showed 503s although the store was fixed.
     The agent must not treat a recent average as proof that something is broken now
-- [ ] 2.2 slow database ← **NEXT STEP**: put the design decisions to Ian first (table lock; consider Postgres `log_lock_waits` as a clue)
-- [ ] 2.3 deploy.py (just writes each change to a file) + bad config scenario
-- [ ] 2.4 Run each scenario with a saved measuring script; record in docs/experiments.md
+- [x] 2.2 `slow-db` (Claude wrote): a background psql session locks `products` and never commits;
+  `log_lock_waits=on` in compose.yml so Postgres logs who is waiting
+  - Verified 2026-12-27 (one run): every container healthy, valid orders 503 after ~1.5s, Postgres log
+    names the waiting query and the process holding the lock
+- [x] 2.3 `bad-config` + demo-store/deploy.py (Claude wrote): orders-api gets port 8081 instead of 8080 for
+  inventory-svc. deploy.py records each change in demo-store/deploys.jsonl (gitignored; reset deletes it)
+  - Chosen over a wrong DB URL: customers see the same 503 as in the crash, and no password is recorded
+  - Verified 2026-12-27 (one run): every container healthy, `up` 1, orders-api logs `Connection refused`
+  - Known gaps: a deploy replaces the container, so its older logs are lost. The history only ever holds
+    the bad change, so "blame any deploy" would score well: add harmless deploys to the evals
+- [ ] 2.2/2.3 review: explained to Ian, not yet explained back. Open question: why does `status` show
+  everything healthy during `slow-db`? (/health only pings the database, it never touches `products`)
+- 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
+
+## Phase 3 — Agent v1 ← **NEXT STEP: 3.1**
+- [ ] 3.1 agent/ folder, dependencies, OPENAI_API_KEY in .env (Claude; Ian creates the key)
+- [ ] 3.2 four read-only tools: status, logs, metrics, recent changes (Claude writes and explains)
+- [ ] 3.3 report format: root cause, evidence, proposed fix (Ian, with help)
+- [ ] 3.4 agent loop (Ian writes it, with help)
+- [ ] 3.5 break the store and see whether the agent finds the cause
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
@@ -136,10 +153,10 @@ Written before the plan below was scoped down; where they differ, the plan wins 
 
 ## Plan (scoped down 2026-12-27)
 Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a real measured score.
-1. Finish Phase 2: slow database, bad config, measure all three
+1. Finish Phase 2: slow database, bad config (done)
 2. Phase 3, agent v1: a terminal script with 4 read-only tools (status, logs, metrics, recent changes)
    and a simple first prompt. Keep the tools separate from the loop: on AWS they read CloudWatch/ECS.
-3. Phase 4, evals: record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
+3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
    thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
 4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
 5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no OpenAI calls)

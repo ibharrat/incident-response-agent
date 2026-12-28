@@ -4,6 +4,7 @@
 services:
   postgres:
     image: postgres:17-alpine            # official image, small Alpine Linux variant
+    command: ["postgres", "-c", "log_lock_waits=on"]   # log queries stuck waiting for a lock (over 1s)
     environment:                         # values come from the .env file
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -24,7 +25,7 @@ services:
     environment:
       # "postgres" here is the service name above: Docker's DNS resolves it.
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      INVENTORY_URL: http://inventory-svc:8080
+      INVENTORY_URL: ${INVENTORY_URL:-http://inventory-svc:8080}   # default, unless deploy.py overrides it
       INVENTORY_TIMEOUT_S: "2"
     depends_on:
       postgres:

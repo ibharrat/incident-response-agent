@@ -95,6 +95,7 @@ demo-store/                   THE SYSTEM THAT BREAKS
     logging.go                middleware: request ID, JSON logs, calls metrics.go
     metrics.go                request counter and duration histogram
   load-gen/main.py            fake customers: about 2 orders per second
+  deploy.py                   changes a setting and records the change
 observability/                COLLECTS THE EVIDENCE
   compose.yml                 the Prometheus container
   prometheus.yml              which services to collect from, and how often
@@ -129,7 +130,9 @@ python -m venv .venv                                        # first time only
 .venv/Scripts/pip install -r chaos/requirements.txt         # first time only (Mac/Linux: .venv/bin/pip)
 .venv/Scripts/python chaos/chaos.py status                  # what state is each container in?
 .venv/Scripts/python chaos/chaos.py crash                   # kill inventory-svc
-.venv/Scripts/python chaos/chaos.py reset                   # undo it, clear orders, refill stock
+.venv/Scripts/python chaos/chaos.py slow-db                 # lock the products table
+.venv/Scripts/python chaos/chaos.py bad-config              # deploy a wrong setting to orders-api
+.venv/Scripts/python chaos/chaos.py reset                   # undo any of them, clear orders, refill stock
 ```
 
 Left running nonstop, load-gen sells out the lowest-stock product in about two days, and orders
@@ -155,7 +158,7 @@ for human approval.
 | Crash | killing the container | process exited / crash loop |
 | Out of memory | memory limit set too low | OOM kill |
 | Disk full | filling the container's disk | no space left on device |
-| Bad config | deploy with a wrong DB URL | config change in a recent deploy |
+| Bad config | deploy with the wrong port for `inventory-svc` | config change in a recent deploy |
 | Slow database | a forgotten transaction locking the `products` table | blocked queries, database lock |
 
 The first version covers crash, slow database and bad config. Out of memory and disk full come later.
@@ -192,7 +195,7 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 
 0. Setup and design (done)
 1. Demo services (FastAPI, Go, Postgres) in Docker Compose (done)
-2. Chaos script: crash (done), slow database, bad config
+2. Chaos script: crash, slow database, bad config (done)
 3. Agent v1: a terminal script that investigates and proposes a fix
 4. Eval suite: about 15 recorded incidents, baseline score, then iterate
 5. Write-up and demo video
