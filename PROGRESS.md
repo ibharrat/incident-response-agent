@@ -73,11 +73,13 @@
     `Name or service not known`. Each failed order takes ~4s (DNS), so the error rate was still
     empty 10s after the crash
   - Checkpoint question for Ian: how can the agent tell a crash from a Postgres outage?
-- [ ] 2.1 review: Ian understands chaos.py at the code level ← **NEXT STEP**
-  - Explained so far (not yet explained back): what each function does, the order of steps in reset,
-    `__name__`, dictionaries and f-strings, library vs framework, Docker API access, logs vs metrics
-- [ ] 2.2 slow database (table lock; consider Postgres `log_lock_waits` as a clue)
-- [ ] 2.3 deploy.py (records each change) + bad config scenario
+- [x] 2.1 review: went through chaos.py with Ian (2026-12-27); he ran `crash` and `reset` himself
+  - Covered: dispatch table (`SCENARIOS`, `commands`), `**` unpacking, argparse `choices`, what reset does,
+    volumes vs containers, crash vs Postgres outage (`up`, exit code, error type)
+  - Finding: just after reset, a 1-minute average still showed 503s although the store was fixed.
+    The agent must not treat a recent average as proof that something is broken now
+- [ ] 2.2 slow database ← **NEXT STEP**: put the design decisions to Ian first (table lock; consider Postgres `log_lock_waits` as a clue)
+- [ ] 2.3 deploy.py (just writes each change to a file) + bad config scenario
 - [ ] 2.4 Run each scenario with a saved measuring script; record in docs/experiments.md
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
@@ -121,6 +123,7 @@
   file but the same process.
 
 ## Decisions for later phases
+Written before the plan below was scoped down; where they differ, the plan wins (phase numbers too).
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live
   dashboard on Vercel replaying real recorded investigations (no live OpenAI calls); full AWS
   stack brought up on demand with terraform apply for live interview demos, then destroyed.
@@ -131,5 +134,17 @@
   Instead the dashboard gets a "System" panel: per-service status, orders/sec and error-rate
   chart from Prometheus, and a "Run chaos scenario" button for live demos.
 
-## Later phases
-1 demo services · 2 chaos script · 3 agent v1 · 4 evals · 5 dashboard · 6 AWS · 7 ship/resume
+## Plan (scoped down 2026-12-27)
+Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a real measured score.
+1. Finish Phase 2: slow database, bad config, measure all three
+2. Phase 3, agent v1: a terminal script with 4 read-only tools (status, logs, metrics, recent changes)
+   and a simple first prompt. Keep the tools separate from the loop: on AWS they read CloudWatch/ECS.
+3. Phase 4, evals: record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
+   thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
+4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
+5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no OpenAI calls)
+6. Phase 7, AWS, kept small: ECS Fargate, Terraform, CloudWatch, GitHub Actions. Set a billing alert
+   first; destroy after each demo. No Kubernetes, no multiple environments.
+
+Later, if there is time: out of memory (needs cAdvisor), disk full, agent web API, approve/reject in
+the dashboard, live system panel, "Run chaos scenario" button, memory of past incidents.

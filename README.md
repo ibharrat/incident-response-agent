@@ -20,6 +20,8 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 
 ## Architecture
 
+This is the full design. The first version is smaller: see the [roadmap](#roadmap).
+
 ```
  load-gen ──orders──►┌─────────── DEMO STORE (the system that breaks) ───────────┐
                      │                                                           │
@@ -75,7 +77,7 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 | `agent/` | Python, FastAPI, Pydantic, OpenAI API | Investigates incidents, proposes fixes |
 | `evals/` | Python | Replays recorded incidents and grades the agent |
 | `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
-| `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 6) |
+| `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 7) |
 
 ### What's in the repo today
 
@@ -154,13 +156,15 @@ for human approval.
 | Out of memory | memory limit set too low | OOM kill |
 | Disk full | filling the container's disk | no space left on device |
 | Bad config | deploy with a wrong DB URL | config change in a recent deploy |
-| Slow database | artificial query delay | database latency |
+| Slow database | a forgotten transaction locking the `products` table | blocked queries, database lock |
+
+The first version covers crash, slow database and bad config. Out of memory and disk full come later.
 
 ## Design decisions
 
 - **Local first, cloud later.** Everything runs in Docker Compose during development:
   changes take seconds, cost nothing, and reset easily. The same container images are
-  deployed to AWS unchanged in Phase 6.
+  deployed to AWS unchanged in Phase 7.
 - **The agent doesn't know where its data comes from.** Tools read from a
   `TelemetrySource` interface with two implementations: **live** (the running system)
   and **snapshot** (a recorded incident saved as JSON). Each failure is recorded once
@@ -186,11 +190,13 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 
 ## Roadmap
 
-0. Setup and design
-1. Demo services (FastAPI, Go, Postgres) in Docker Compose
-2. Chaos script
-3. Agent v1
-4. Eval suite: baseline score, then iterate
-5. Dashboard
-6. AWS deployment
-7. Write-up and demo video
+0. Setup and design (done)
+1. Demo services (FastAPI, Go, Postgres) in Docker Compose (done)
+2. Chaos script: crash (done), slow database, bad config
+3. Agent v1: a terminal script that investigates and proposes a fix
+4. Eval suite: about 15 recorded incidents, baseline score, then iterate
+5. Write-up and demo video
+6. Replay page: step through saved investigations in the browser
+7. AWS deployment
+
+Later: out of memory and disk full scenarios, approving fixes in the dashboard.
