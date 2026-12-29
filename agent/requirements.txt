@@ -1,0 +1,5 @@
+anthropic>=2.25
+docker>=7.1
+pydantic>=2.14
+python-dotenv>=1.2
+requests>=2.34

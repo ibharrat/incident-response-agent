@@ -142,10 +142,10 @@ for it then return 409.
 
 | Tool | Kind | What it does |
 |---|---|---|
-| `query_logs(service, since, level)` | read | Recent log lines for a service |
-| `get_metrics(service, metric, window)` | read | CPU, memory, disk, latency, error rate |
-| `list_recent_deploys(service)` | read | Recent deploys and config changes |
-| `get_service_status(service)` | read | Running, restarting, exit code, restarts |
+| `get_logs(service, errors_only)` | read | Last 50 log lines of a service, optionally only warnings and errors |
+| `get_metrics(service)` | read | Requests per second, error rate and p95 latency, minute by minute for 10 minutes |
+| `get_recent_changes()` | read | Last 10 config changes: time, service, setting, old and new value |
+| `get_service_status()` | read | Every service: state, start time, health check, exit code, Prometheus `up` |
 
 Fixes (`restart_service`, `rollback_deploy`, `scale_service`) are **not** tools the
 model can call. The model can only *propose* one in its report, and the proposal waits

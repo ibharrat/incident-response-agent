@@ -93,14 +93,40 @@
 - 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
-## Phase 3 — Agent v1 ← **NEXT STEP: 3.1**
+## Phase 3 — Agent v1 ← **NEXT STEP: 3.3**
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
   Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
   baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
 - The API key belongs to a separate Console account with its own billing. It lives only in .env
   (why: see Conventions in CLAUDE.md)
-- [ ] 3.1 agent/ folder, dependencies, one test call (Claude); Console account and ANTHROPIC_API_KEY in .env (Ian)
-- [ ] 3.2 four read-only tools: status, logs, metrics, recent changes (Claude writes and explains)
+- [x] 3.1 agent/ folder, dependencies, one test call (Claude); Console account and ANTHROPIC_API_KEY in .env (Ian)
+  - Written 2026-12-29: agent/config.py (reads .env without touching environment variables), agent/check_api.py
+  - Verified: a missing key and a rejected key both give a clear message
+  - Verified with the real key: Haiku 5.5 replied, stop_reason end_turn, 25 tokens in, 53 out
+  - Ian explained back: the history list holds both what the model said and what each tool returned
+  - Agreed layout: agent/tools.py is separate from chaos.py (which knows the answer) and from the loop
+- [x] 3.2 four read-only tools: status, logs, metrics, recent changes (Claude writes and explains)
+  - Decision (Ian): tools report only facts; the reasoning is left to the agent. So status does not include
+    the error rate, and its description says a passing health check does not prove orders succeed
+  - [x] `get_service_status` in agent/tools.py: all services in one call, no arguments (README planned one per call)
+    Verified 2026-12-29: healthy; Prometheus unreachable; slow-db (all healthy while an order got 503);
+    crash (exited, exit_code 137, prometheus_up 0). Not run during bad-config
+  - [x] `get_logs(service, errors_only=False)`: last 50 lines; the optional filter is Claude's choice (Ian picked this)
+    Inputs are a Pydantic class: it generates the schema Claude reads, and checks what Claude sends back.
+    `run_tool(name, arguments)` does the lookup and check, and returns problems as text; the loop (3.4) calls it
+  - Found: Postgres reports lock waits at its normal LOG level, so an errors-only filter would hide the key
+    slow-db clue. The filter is therefore ignored for postgres
+  - Found: logs of earlier runs stay after a reset, and for slow-db Postgres then logs the exact LOCK statement.
+    Phase 4 recordings must cut the logs to the incident itself, or old runs leak into new ones
+  - Verified 2026-12-29: bad inputs give clear errors; clues visible in crash, slow-db and bad-config
+  - [x] `get_metrics(service)`: requests/s, error rate and p95, one row per minute for the last 10 minutes
+    Ian chose fixed queries over letting Claude write PromQL: with few metrics, tested queries are more
+    reliable (a misspelled metric name returns an empty "success", not an error)
+    Verified 2026-12-29 (one slow-db run): orders-api 0% -> 98% errors, p95 0.05s -> 1.97s within ~65s;
+    bad service and unreachable Prometheus give clear errors
+  - [x] `get_recent_changes()`: last 10 changes from deploys.jsonl, exactly as recorded (Ian: no hints)
+    Verified 2026-12-29: empty history; bad-config shows port 8080 -> 8081; the API accepts all 4 tool
+    definitions (1,088 input tokens in total with a one-word message)
 - [ ] 3.3 report format: root cause, evidence, proposed fix (Ian, with help)
 - [ ] 3.4 agent loop (Ian writes it, with help)
 - [ ] 3.5 break the store and see whether the agent finds the cause
