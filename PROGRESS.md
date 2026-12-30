@@ -134,6 +134,11 @@
   - Checked 2026-12-29 with two pasted-evidence calls (not an eval): full bad-config evidence -> bad_config / orders-api;
     healthy status only -> unknown / unknown
 - [ ] 3.4 agent loop (Ian writes it, with help)
+  - Skeleton in agent/agent.py (Claude) with 5 TODOs for Ian. A solved copy, kept outside the repo, ran the full loop
+    on 2026-12-30 UTC: healthy store, 3 steps, ~32,000 input + 2,700 output tokens, about half a cent
+  - Found in that run: errors_only makes normal customer mistakes (404/422) look like a big share of traffic, and the
+    agent claimed "a third" of orders failed (load-gen makes ~5% mistakes). It also read the lock logs of an earlier
+    slow-db test, though it noticed they were old. Keep v1 as it is; both are candidates to improve in Phase 4
 - [ ] 3.5 break the store and see whether the agent finds the cause
 
 ## Concepts covered (Ian can explain these)
