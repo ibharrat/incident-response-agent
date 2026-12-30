@@ -93,7 +93,7 @@
 - 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
-## Phase 3 — Agent v1 ← **NEXT STEP: 3.3**
+## Phase 3 — Agent v1 ← **NEXT STEP: 3.4**
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
   Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
   baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
@@ -127,7 +127,12 @@
   - [x] `get_recent_changes()`: last 10 changes from deploys.jsonl, exactly as recorded (Ian: no hints)
     Verified 2026-12-29: empty history; bad-config shows port 8080 -> 8081; the API accepts all 4 tool
     definitions (1,088 input tokens in total with a one-word message)
-- [ ] 3.3 report format: root cause, evidence, proposed fix (Ian, with help)
+- [x] 3.3 report format: agent/report.py (Claude wrote it at Ian's request; review before he has to explain it)
+  - Fields: evidence, root_cause, category, faulty_service, proposed_fix. Ian chose the three text fields; Claude added
+    category and faulty_service (fixed choices, including unknown) so the evals can grade automatically
+  - Sent with `messages.parse(..., output_format=Report)` next to `tools`; `parsed_output` is None while Claude asks for tools
+  - Checked 2026-12-29 with two pasted-evidence calls (not an eval): full bad-config evidence -> bad_config / orders-api;
+    healthy status only -> unknown / unknown
 - [ ] 3.4 agent loop (Ian writes it, with help)
 - [ ] 3.5 break the store and see whether the agent finds the cause
 
