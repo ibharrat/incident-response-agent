@@ -134,11 +134,19 @@
   - Checked 2026-12-29 with two pasted-evidence calls (not an eval): full bad-config evidence -> bad_config / orders-api;
     healthy status only -> unknown / unknown
 - [ ] 3.4 agent loop (Ian writes it, with help)
+  - **RESUME HERE:** Ian fills in TODO 1-5 in agent/agent.py, one at a time, running it as he goes:
+    `.venv\Scripts\python agent\agent.py "Customers say their orders are failing."`
+    TODO 1 is written and reviewed (2026-12-30), not run yet. **Next: TODO 2** (append Claude's reply to `messages`);
+    he has had the hints for it. Until TODO 4 is written, a run should make one real call and stop at
+    `NotImplementedError: TODO 4`. Help with hints and review; don't write the answers for him
+  - Then 3.5: run it during crash, slow-db and bad-config (`chaos.py reset` between runs)
   - Skeleton in agent/agent.py (Claude) with 5 TODOs for Ian. A solved copy, kept outside the repo, ran the full loop
     on 2026-12-30 UTC: healthy store, 3 steps, ~32,000 input + 2,700 output tokens, about half a cent
   - Found in that run: errors_only makes normal customer mistakes (404/422) look like a big share of traffic, and the
     agent claimed "a third" of orders failed (load-gen makes ~5% mistakes). It also read the lock logs of an earlier
     slow-db test, though it noticed they were old. Keep v1 as it is; both are candidates to improve in Phase 4
+    Ideas to test then, one at a time: get_logs says how many lines matched out of how many searched; a 4xx rate in
+    get_metrics; a prompt rule to take percentages from metrics, not filtered logs
 - [ ] 3.5 break the store and see whether the agent finds the cause
 
 ## Concepts covered (Ian can explain these)
@@ -151,6 +159,17 @@
 - Tool choice is driven by the latest evidence + tool descriptions + system prompt.
 - Tool definitions are JSON Schema sent every request; generated from Pydantic classes.
 - Pydantic: validation at untrusted boundaries (2017, made famous by FastAPI); model output is untrusted input.
+- Who runs what: Claude only returns a tool name and arguments; run_tool runs our function. Required vs optional
+  arguments (no default vs default); a missing required one comes back to Claude as an error it can correct.
+- Fixed queries vs letting the model write its own (get_metrics vs raw PromQL): more freedom, more ways to go wrong.
+- Why Claude's reply must be saved: Claude keeps nothing between requests, so without it the context is lost (Ian
+  explained this back). Also covered: each tool_result must match a tool_use id in the history, or the API rejects it.
+- Covered, not yet explained back: tool calling vs MCP (MCP is a standard way for an app to use tools in a separate
+  program; we import ours directly, as only one app needs them); the outer loop (steps) vs the inner loop (blocks of
+  one reply); what `response` holds; `messages` as a list of role/content dictionaries.
+- Docs: https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls (closest to TODOs 2-5)
+- Covered, not yet explained back: the Report class is used at both ends (schema out, object in); the schema
+  guarantees the shape of the answer, not that it is true.
 
 - Go basics: `:=`, multiple return values, `if err != nil { ...; return }`, handlers (w, r),
   methods `(s *server)`, structs + JSON tags, Capitalized = public (why fields are SKU/Qty),

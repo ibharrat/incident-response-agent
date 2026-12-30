@@ -34,7 +34,7 @@ def investigate(incident: str) -> Report | None:
 
     # TODO 1: start the conversation. `messages` is a list holding one message:
     #         role "user", content = the incident text.
-    messages = ...   # replace the three dots
+    messages = [{"role": "user", "content": incident}]
 
     for step in range(1, MAX_STEPS + 1):
         response = client.messages.parse(
