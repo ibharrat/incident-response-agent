@@ -100,6 +100,18 @@ observability/                COLLECTS THE EVIDENCE
   prometheus.yml              which services to collect from, and how often
   queries.md                  error rate, latency and traffic queries
 chaos/chaos.py                breaks the store on purpose, and resets it
+agent/                        INVESTIGATES
+  agent.py                    the agent loop and its instructions
+  tools.py                    the four read-only tools
+  report.py                   the format of the final report
+  config.py, check_api.py     settings from .env, and a test call to the Claude API
+  record_run.py               runs the agent once and saves every step
+evals/                        MEASURES THE AGENT
+  incidents.py                the 15 planned incidents and their correct answers
+  record_incident.py          causes an incident for real and saves the evidence
+  incidents/                  the recorded incidents
+  grade.py, test_grade.py     the grader, and the checks on the grader itself
+docs/runs/                    full recordings of single agent runs
 docs/experiments.md           what was tested, measured and learned
 ```
 
@@ -179,12 +191,12 @@ The first version covers crash, slow database and bad config. Out of memory and 
 ## Evals
 
 A suite of recorded incidents, each with a known root cause and automated graders that
-check whether the agent identified it. The score is tracked across agent versions.
+check whether the agent identified it. The score is tracked across agent versions. The model stays
+the same, so a change in score comes from the code.
 
 | Agent version | Model | Root-cause accuracy | Cost per incident | Notes |
 |---|---|---|---|---|
-| agent-v1 | Claude Haiku 5.5 | not measured yet | not measured yet | low-cost baseline |
-| agent-v1 | larger Claude model (to be chosen) | not measured yet | not measured yet | same recordings, for comparison |
+| agent-v1 | Claude Haiku 5.5 | not measured yet | not measured yet | baseline |
 
 Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
 
@@ -193,8 +205,8 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 0. Setup and design (done)
 1. Demo services (FastAPI, Go, Postgres) in Docker Compose (done)
 2. Chaos script: crash, slow database, bad config (done)
-3. agent-v1: a terminal script that investigates and proposes a fix
-4. Eval suite: about 15 recorded incidents, baseline score, then iterate
+3. agent-v1: a terminal script that investigates and proposes a fix (done)
+4. Eval suite: 15 recorded incidents, baseline score, then iterate (in progress)
 5. Write-up and demo video
 6. Replay page: step through saved investigations in the browser
 

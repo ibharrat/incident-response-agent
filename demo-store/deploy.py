@@ -19,7 +19,7 @@ HISTORY = ROOT / "demo-store" / "deploys.jsonl"        # one JSON object per lin
 
 # What may be changed. Each needs a ${NAME:-default} in compose.yml. No secrets here:
 # values are written to the history file as plain text.
-ALLOWED = {"orders-api": ["INVENTORY_URL"]}
+ALLOWED = {"orders-api": ["INVENTORY_URL", "INVENTORY_TIMEOUT_S"]}
 
 
 def compose(*args: str, **settings: str) -> str:
@@ -41,10 +41,12 @@ def main() -> None:
     if name not in ALLOWED[args.service] or not new:
         parser.error(f"expected NAME=value, where NAME is one of {ALLOWED[args.service]}")
 
-    old = compose("exec", "-T", args.service, "printenv", name)
+    # Pass every setting again, not only the new one: Compose would put the others back to their defaults.
+    settings = {s: compose("exec", "-T", args.service, "printenv", s) for s in ALLOWED[args.service]}
+    old, settings[name] = settings[name], new
 
     # A container's settings are fixed when it is created, so Compose replaces the container.
-    compose("up", "-d", "--no-deps", args.service, **{name: new})
+    compose("up", "-d", "--no-deps", args.service, **settings)
 
     record = {"time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
               "service": args.service, "setting": name, "old": old, "new": new}

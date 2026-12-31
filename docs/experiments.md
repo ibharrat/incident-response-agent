@@ -27,10 +27,13 @@ traced to that change.
 
   | Failure | Correct service | Correct category |
   |---|---|---|
-  | Crash | inventory-svc | `crash` |
+  | Crash | the service that was killed | `crash` |
   | Slow database | postgres | `slow_database` |
   | Bad config | orders-api | `bad_config` |
 
+- **Model:** Claude Haiku 5.5 for every version. Only our code changes.
+- **Incidents:** 15, listed in `evals/incidents.py`. They vary in what broke, how long ago, and whether a
+  harmless deploy happened around the same time. `evals/record_incident.py` causes each one for real.
 - **Fairness:** some incidents are kept aside and not looked at while improving the agent.
 - **Honesty:** only measured numbers, including the results that got worse.
 

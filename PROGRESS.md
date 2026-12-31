@@ -95,8 +95,8 @@
 
 ## Phase 3 — agent-v1 (trials done 2026-12-30; next: Phase 4)
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
-  Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
-  baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
+  Messages API with our own loop and history, not a prebuilt runner; Haiku 5.5 for every version
+  (`ANTHROPIC_MODEL` in .env). Ian dropped the larger-model comparison on 2026-12-30: focus on code improvements
 - The API key belongs to a separate Console account with its own billing. It lives only in .env
   (why: see Conventions in CLAUDE.md)
 - [x] 3.1 agent/ folder, dependencies, one test call (Claude); Console account and ANTHROPIC_API_KEY in .env (Ian)
@@ -163,6 +163,16 @@
     It took the start time from the metrics this time, and got it right to the minute
 - [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, save the correct answer with each
   incident, vary the incidents (harmless deploys, different timing), and calculate average cost
+- [ ] Phase 4 recorder (Claude, 2026-12-30): evals/incidents.py (the 15 incidents, 6 held out; Ian approved the plan) and
+  evals/record_incident.py (causes one for real, saves the tools' answers to every possible call, resets)
+  - chaos.py can now crash any service, lock either table and deploy any wrong setting. Tried briefly on 2026-12-30: a 0.001s
+    timeout, https, a locked `orders` table, and killing postgres or orders-api all stopped valid orders; reset undid each one
+  - Fixed: deploy.py put earlier changes back to their defaults, so its history could disagree with what was running
+  - [x] Test recording of crash-1 (2026-12-30): checked by hand, evidence complete and nothing gives the answer away
+  - [ ] Record the other 14 (started 2026-12-30, 7:58 PM, about 3 h 20 min), then check them. For the held-out ones, run only
+    automatic checks and do not read the evidence
+  - [ ] Replay the recordings to the agent, and make grade.py read the answer from each recording (its fixed table is
+    wrong for incidents where postgres or orders-api crashes)
 - [ ] Phase 4 grader: evals/grade.py + test_grade.py (Claude wrote them at Ian's request, 2026-12-30). Ian chose several
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
 

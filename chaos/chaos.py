@@ -33,8 +33,8 @@ HEALTHY_TIMEOUT_S = 60
 RESET_SQL = "TRUNCATE orders RESTART IDENTITY; UPDATE products SET stock = 100000"
 
 # The "forgotten transaction": take the lock, then sit there without ever committing.
-LOCK_SQL = "BEGIN; LOCK TABLE products; SELECT pg_sleep(3600)"
-LOCK_CHECK_SQL = ("SELECT count(*) FROM pg_locks WHERE relation = 'products'::regclass "
+LOCK_SQL = "BEGIN; LOCK TABLE {table}; SELECT pg_sleep(3600)"
+LOCK_CHECK_SQL = ("SELECT count(*) FROM pg_locks WHERE relation = '{table}'::regclass "
                   "AND mode = 'AccessExclusiveLock' AND granted")
 UNLOCK_SQL = ("SELECT pg_terminate_backend(pid) FROM pg_stat_activity "
               "WHERE query LIKE '%pg_sleep%' AND pid <> pg_backend_pid()")
@@ -77,27 +77,27 @@ def run_command(*command: str) -> None:
 
 # ---------------------------------------------------------------- scenarios
 # Each one breaks the store and returns. It must be undone by reset().
+# The second argument lets the evals vary the failure; the commands above use the default.
 
-def crash(client: docker.DockerClient) -> None:
-    """Kill inventory-svc. Docker treats a kill as deliberate, so it stays down."""
-    find(client, "inventory-svc").kill()   # SIGKILL: no chance to log or clean up
-    say("inventory-svc killed")
+def crash(client: docker.DockerClient, service: str = "inventory-svc") -> None:
+    """Kill a service. Docker treats a kill as deliberate, so it stays down."""
+    find(client, service).kill()           # SIGKILL: no chance to log or clean up
+    say(f"{service} killed")
 
 
-def slow_db(client: docker.DockerClient) -> None:
-    """Lock the products table from a session that never finishes. Postgres itself stays healthy."""
-    run_sql(client, LOCK_SQL, background=True)
+def slow_db(client: docker.DockerClient, table: str = "products") -> None:
+    """Lock a table from a session that never finishes. Postgres itself stays healthy."""
+    run_sql(client, LOCK_SQL.format(table=table), background=True)
     time.sleep(1)                          # give the background session time to take the lock
-    if run_sql(client, LOCK_CHECK_SQL) != "1":
-        sys.exit("The products table was not locked")
-    say("products table locked")
+    if run_sql(client, LOCK_CHECK_SQL.format(table=table)) != "1":
+        sys.exit(f"The {table} table was not locked")
+    say(f"{table} table locked")
 
 
-def bad_config(client: docker.DockerClient) -> None:
-    """Deploy a typo: inventory-svc listens on port 8080, not 8081."""
-    run_command(sys.executable, "demo-store/deploy.py", "orders-api",
-                "INVENTORY_URL=http://inventory-svc:8081")
-    say("orders-api deployed with the wrong inventory-svc port")
+def bad_config(client: docker.DockerClient, change: str = "INVENTORY_URL=http://inventory-svc:8081") -> None:
+    """Deploy a wrong setting. The default is a typo: inventory-svc listens on port 8080, not 8081."""
+    run_command(sys.executable, "demo-store/deploy.py", "orders-api", change)
+    say(f"orders-api deployed with a wrong setting: {change}")
 
 
 SCENARIOS = {
