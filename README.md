@@ -183,8 +183,8 @@ check whether the agent identified it. The score is tracked across agent version
 
 | Agent version | Model | Root-cause accuracy | Cost per incident | Notes |
 |---|---|---|---|---|
-| v1 | Claude Haiku 5.5 | not measured yet | not measured yet | low-cost baseline |
-| v1 | larger Claude model (to be chosen) | not measured yet | not measured yet | same recordings, for comparison |
+| agent-v1 | Claude Haiku 5.5 | not measured yet | not measured yet | low-cost baseline |
+| agent-v1 | larger Claude model (to be chosen) | not measured yet | not measured yet | same recordings, for comparison |
 
 Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
 
@@ -193,7 +193,7 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 0. Setup and design (done)
 1. Demo services (FastAPI, Go, Postgres) in Docker Compose (done)
 2. Chaos script: crash, slow database, bad config (done)
-3. Agent v1: a terminal script that investigates and proposes a fix
+3. agent-v1: a terminal script that investigates and proposes a fix
 4. Eval suite: about 15 recorded incidents, baseline score, then iterate
 5. Write-up and demo video
 6. Replay page: step through saved investigations in the browser

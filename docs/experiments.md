@@ -8,7 +8,7 @@ traced to that change.
 
 | Version | What changed | Correct root cause | Average cost | Conclusion |
 |---|---|---|---|---|
-| incident-v1 | Baseline | not measured yet | not measured yet | |
+| agent-v1 | Baseline | not measured yet | not measured yet | |
 
 ## How it is tested
 
@@ -38,12 +38,12 @@ traced to that change.
 
 <!-- Copy this for each version. Newest last.
 
-## incident-v2: short name of the change
+## agent-v2: short name of the change
 
 **Why:** the mistake in the previous version that this should fix
 **Change:** the one thing that is different (link to the commit)
 
-| | incident-v1 | incident-v2 |
+| | agent-v1 | agent-v2 |
 |---|---|---|
 | Crash | | |
 | Slow database | | |

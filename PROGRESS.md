@@ -93,7 +93,7 @@
 - 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
-## Phase 3 — Agent v1 (trials done 2026-12-30; next: Phase 4)
+## Phase 3 — agent-v1 (trials done 2026-12-30; next: Phase 4)
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
   Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
   baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
@@ -143,25 +143,25 @@
     on 2026-12-30 UTC: healthy store, 3 steps, ~32,000 input + 2,700 output tokens, about half a cent
   - Found in that run: errors_only makes normal customer mistakes (404/422) look like a big share of traffic, and the
     agent claimed "a third" of orders failed (load-gen makes ~5% mistakes). It also read the lock logs of an earlier
-    slow-db test, though it noticed they were old. Keep v1 as it is; both are candidates to improve in Phase 4
+    slow-db test, though it noticed they were old. Keep agent-v1 as it is; both are candidates to improve in Phase 4
     Ideas to test then, one at a time: get_logs says how many lines matched out of how many searched; a 4xx rate in
     get_metrics; a prompt rule to take percentages from metrics, not filtered logs
 - [x] 3.5 run it during crash, slow-db and bad-config (`chaos.py reset` between runs): break the store and see whether the agent finds the cause
   - [x] crash, 2026-12-30 (one look, not an eval): right service and cause (SIGKILL, exit 137), but category `unknown`
-    instead of `crash`. Likely reason: report.py never says what counts as a crash. Candidate for v2, after v1 is scored
+    instead of `crash`. Likely reason: report.py never says what counts as a crash. Candidate for agent-v2, after agent-v1 is scored
   - It again took the oldest log line it was shown as the start (21:15:11; the first 503 was 21:14:22), and suggested
     adding a restart policy, though one exists (`on-failure`; no tool shows it, and Docker ignores it after a manual kill)
   - [x] bad-config, 2026-12-30 (one look, not an eval): correct, `bad_config` / orders-api, in 3 steps with 24,890 input +
-    1,504 output tokens. Full recording: docs/runs/2026-12-30-v1-bad-config.json
+    1,504 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-bad-config.json
   - Third time it took the oldest log line it was shown as the start (said 00:10:02; the first 503 was 00:08:22)
   - agent/record_run.py (Claude): runs the agent unchanged and saves every tool result, reply and token count
   - Run bad-config before slow-db, and wait until get_metrics shows 10 clean minutes: a reset does not clear Prometheus,
     and slow-db leaves lock messages in the Postgres log
   - [x] slow-db, 2026-12-30 (one look, not an eval): correct, `slow_database` / postgres, in 3 steps with 22,639 input +
-    1,585 output tokens. Full recording: docs/runs/2026-12-30-v1-slow-db.json
+    1,585 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-slow-db.json
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
-- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, commit v1, save the correct answer with each
+- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, save the correct answer with each
   incident, vary the incidents (harmless deploys, different timing), and calculate average cost
 - [ ] Phase 4 grader: evals/grade.py + test_grade.py (Claude wrote them at Ian's request, 2026-12-30). Ian chose several
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
@@ -230,9 +230,9 @@ Written before the plan below was scoped down; where they differ, the plan wins 
 ## Plan (scoped down 2026-12-27)
 Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a real measured score.
 1. Finish Phase 2: slow database, bad config (done)
-2. Phase 3, agent v1: a terminal script with 4 read-only tools (status, logs, metrics, recent changes)
+2. Phase 3, agent-v1: a terminal script with 4 read-only tools (status, logs, metrics, recent changes)
    and a simple first prompt. Keep the tools separate from the loop, so the evals can swap in recorded incidents.
-3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
+3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline agent-v1 unchanged, then change one
    thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
 4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
 5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no Claude calls)
