@@ -14,8 +14,8 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 | **Backend services** | Python (FastAPI), Go (net/http, pgx) |
 | **Frontend** | Next.js, React, TypeScript |
 | **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
-| **Observability** | Structured JSON logging, Prometheus, cAdvisor, Amazon CloudWatch |
-| **Infrastructure** | Docker, Docker Compose, Terraform, AWS (ECS Fargate, ECR, RDS, VPC, IAM, Secrets Manager) |
+| **Observability** | Structured JSON logging, Prometheus, cAdvisor |
+| **Infrastructure** | Docker, Docker Compose |
 | **CI/CD and testing** | GitHub Actions, pytest, automated eval suite with graders |
 
 ## Architecture
@@ -77,7 +77,6 @@ This is the full design. The first version is smaller: see the [roadmap](#roadma
 | `agent/` | Python, FastAPI, Pydantic, Claude API | Investigates incidents, proposes fixes |
 | `evals/` | Python | Replays recorded incidents and grades the agent |
 | `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
-| `infra/` | Terraform, ECS Fargate, CloudWatch | AWS deployment (Phase 7) |
 
 ### What's in the repo today
 
@@ -165,9 +164,8 @@ The first version covers crash, slow database and bad config. Out of memory and 
 
 ## Design decisions
 
-- **Local first, cloud later.** Everything runs in Docker Compose during development:
-  changes take seconds, cost nothing, and reset easily. The same container images are
-  deployed to AWS unchanged in Phase 7.
+- **Runs on one machine.** Everything runs in Docker Compose: changes take seconds, cost
+  nothing, and reset easily, and anyone can start the whole system with one command.
 - **The agent doesn't know where its data comes from.** Tools read from a
   `TelemetrySource` interface with two implementations: **live** (the running system)
   and **snapshot** (a recorded incident saved as JSON). Each failure is recorded once
@@ -177,8 +175,6 @@ The first version covers crash, slow database and bad config. Out of memory and 
   changes the system is a proposal that a human approves.
 - **Structured output.** The report is a Pydantic model, not free text, so evals can
   grade it automatically and the dashboard can display it reliably.
-- **ECS Fargate over Kubernetes.** Simpler and cheaper for a small system, while still
-  a production AWS container platform.
 
 ## Evals
 
@@ -201,6 +197,5 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 4. Eval suite: about 15 recorded incidents, baseline score, then iterate
 5. Write-up and demo video
 6. Replay page: step through saved investigations in the browser
-7. AWS deployment
 
 Later: out of memory and disk full scenarios, approving fixes in the dashboard.

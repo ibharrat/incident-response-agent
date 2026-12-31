@@ -5,7 +5,7 @@
 - [x] 0.1 Install tools: WSL 3.0.5, Docker 29.10 (Compose v5.8), Terraform 1.17, AWS CLI 2.44, Go 1.27
   - Verified 2026-12-18, hello-world container runs
   - Checkpoint questions Ian still owes an answer to:
-    1. Why run everything locally with Docker Compose before AWS?
+    1. Why run everything locally with Docker Compose before AWS? (dropped with AWS, 2026-12-30)
     2. Why record failure snapshots for evals instead of breaking the live system 40 times?
 - [x] 0.2 Design doc: README.md with architecture, incident flow, tools, scenarios, design decisions
   - Ian to review README and ask about anything he can't explain yet
@@ -93,7 +93,7 @@
 - 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
 - Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
 
-## Phase 3 — Agent v1 ← **NEXT STEP: 3.4**
+## Phase 3 — Agent v1 (trials done 2026-12-30; next: Phase 4)
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
   Messages API with our own loop and history, not a prebuilt runner; start with Haiku 5.5 as the cheap
   baseline (`ANTHROPIC_MODEL` in .env), then compare a larger model on the same recordings in Phase 4
@@ -133,13 +133,12 @@
   - Sent with `messages.parse(..., output_format=Report)` next to `tools`; `parsed_output` is None while Claude asks for tools
   - Checked 2026-12-29 with two pasted-evidence calls (not an eval): full bad-config evidence -> bad_config / orders-api;
     healthy status only -> unknown / unknown
-- [ ] 3.4 agent loop (Ian writes it, with help)
-  - **RESUME HERE:** Ian fills in TODO 1-5 in agent/agent.py, one at a time, running it as he goes:
-    `.venv\Scripts\python agent\agent.py "Customers say their orders are failing."`
-    TODO 1 is written and reviewed (2026-12-30), not run yet. **Next: TODO 2** (append Claude's reply to `messages`);
-    he has had the hints for it. Until TODO 4 is written, a run should make one real call and stop at
-    `NotImplementedError: TODO 4`. Help with hints and review; don't write the answers for him
-  - Then 3.5: run it during crash, slow-db and bad-config (`chaos.py reset` between runs)
+- [x] 3.4 agent loop (Ian wrote TODO 1-5, with hints and review)
+  - Verified 2026-12-30 (one run, healthy store, "Customers say their orders are failing."): 4 steps, ended with a report,
+    unknown / unknown. It said "a few percent" of orders fail; the logs show 5.6% rejected (4xx) in the 10 minutes before
+  - Found in that run: it claimed the failures began at 20:51. They began at 20:16, when load-gen started; 20:51:14 is
+    just the oldest of the 50 lines get_logs returned. Idea for Phase 4: get_logs says when older matches were cut off
+  - Still owed: Ian explains one trip round the loop in his own words
   - Skeleton in agent/agent.py (Claude) with 5 TODOs for Ian. A solved copy, kept outside the repo, ran the full loop
     on 2026-12-30 UTC: healthy store, 3 steps, ~32,000 input + 2,700 output tokens, about half a cent
   - Found in that run: errors_only makes normal customer mistakes (404/422) look like a big share of traffic, and the
@@ -147,10 +146,28 @@
     slow-db test, though it noticed they were old. Keep v1 as it is; both are candidates to improve in Phase 4
     Ideas to test then, one at a time: get_logs says how many lines matched out of how many searched; a 4xx rate in
     get_metrics; a prompt rule to take percentages from metrics, not filtered logs
-- [ ] 3.5 break the store and see whether the agent finds the cause
+- [x] 3.5 run it during crash, slow-db and bad-config (`chaos.py reset` between runs): break the store and see whether the agent finds the cause
+  - [x] crash, 2026-12-30 (one look, not an eval): right service and cause (SIGKILL, exit 137), but category `unknown`
+    instead of `crash`. Likely reason: report.py never says what counts as a crash. Candidate for v2, after v1 is scored
+  - It again took the oldest log line it was shown as the start (21:15:11; the first 503 was 21:14:22), and suggested
+    adding a restart policy, though one exists (`on-failure`; no tool shows it, and Docker ignores it after a manual kill)
+  - [x] bad-config, 2026-12-30 (one look, not an eval): correct, `bad_config` / orders-api, in 3 steps with 24,890 input +
+    1,504 output tokens. Full recording: docs/runs/2026-12-30-v1-bad-config.json
+  - Third time it took the oldest log line it was shown as the start (said 00:10:02; the first 503 was 00:08:22)
+  - agent/record_run.py (Claude): runs the agent unchanged and saves every tool result, reply and token count
+  - Run bad-config before slow-db, and wait until get_metrics shows 10 clean minutes: a reset does not clear Prometheus,
+    and slow-db leaves lock messages in the Postgres log
+  - [x] slow-db, 2026-12-30 (one look, not an eval): correct, `slow_database` / postgres, in 3 steps with 22,639 input +
+    1,585 output tokens. Full recording: docs/runs/2026-12-30-v1-slow-db.json
+  - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
+    It took the start time from the metrics this time, and got it right to the minute
+- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, commit v1, save the correct answer with each
+  incident, vary the incidents (harmless deploys, different timing), and calculate average cost
+- [ ] Phase 4 grader: evals/grade.py + test_grade.py (Claude wrote them at Ian's request, 2026-12-30). Ian chose several
+  pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
 
 ## Concepts covered (Ian can explain these)
-- Docker runs the services; chaos.py breaks them; the agent diagnoses. Local first, same images to AWS.
+- Docker runs the services; chaos.py breaks them; the agent diagnoses. Everything runs locally.
 - Windows vs Linux portability: containers, cross-compiling, paths/case/line endings, CI on Linux.
 - Plain API call vs agent: the agent is a loop where the model picks the next step.
 - The loop: send system prompt + tool definitions + full history -> model returns a tool call
@@ -190,7 +207,7 @@
   command tag ("UPDATE 1") -> RowsAffected; Exec vs QueryRow+Scan; viewing data with psql.
 - Go: `if x := f(); cond` scope, shadowing with := in inner blocks, err is only a convention,
   Printf verbs %s %d %v, pointers (&/*) and why Scan/Decode need them, name-then-type fields.
-- Logging: the app emits (JSON to stdout), the platform collects (Docker now, CloudWatch in Phase 6).
+- Logging: the app emits (JSON to stdout), the platform collects (Docker here, CloudWatch on AWS).
 - Timeouts: inner limit shorter than the caller's; covers slow queries as well as failed connections;
   without them stuck requests use up the connection pool (cascading failure).
 - 404/409 are not errors: the store is working correctly when it returns them.
@@ -202,10 +219,9 @@
 ## Decisions for later phases
 Written before the plan below was scoped down; where they differ, the plan wins (phase numbers too).
 - Showcase plan: README with demo GIF/video + results table (primary); free read-only live
-  dashboard on Vercel replaying real recorded investigations (no live Claude calls); full AWS
-  stack brought up on demand with terraform apply for live interview demos, then destroyed.
-- Phase 5 therefore needs a read-only "replay" mode in the dashboard.
-- Phase 6: pin Python dependencies with hashes (uv or pip-tools lock file) for orders-api and
+  dashboard on Vercel replaying real recorded investigations (no live Claude calls).
+- Phase 6 therefore needs a read-only "replay" mode in the dashboard.
+- Before shipping: pin Python dependencies with hashes (uv or pip-tools lock file) for orders-api and
   the agent; requirements.txt currently uses >= ranges with no hash checking (Go has go.sum).
 - No storefront UI for the demo store (loadgen is the customer; FastAPI /docs for manual tests).
   Instead the dashboard gets a "System" panel: per-service status, orders/sec and error-rate
@@ -215,13 +231,13 @@ Written before the plan below was scoped down; where they differ, the plan wins 
 Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a real measured score.
 1. Finish Phase 2: slow database, bad config (done)
 2. Phase 3, agent v1: a terminal script with 4 read-only tools (status, logs, metrics, recent changes)
-   and a simple first prompt. Keep the tools separate from the loop: on AWS they read CloudWatch/ECS.
+   and a simple first prompt. Keep the tools separate from the loop, so the evals can swap in recorded incidents.
 3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline v1 unchanged, then change one
    thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
 4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
 5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no Claude calls)
-6. Phase 7, AWS, kept small: ECS Fargate, Terraform, CloudWatch, GitHub Actions. Set a billing alert
-   first; destroy after each demo. No Kubernetes, no multiple environments.
+6. ~~Phase 7, AWS~~ dropped 2026-12-30 (Ian): no time for it, and the agent and its evals show more skill.
+   GitHub Actions was part of that phase; running the tests on each push is still possible without AWS
 
 Later, if there is time: out of memory (needs cAdvisor), disk full, agent web API, approve/reject in
 the dashboard, live system panel, "Run chaos scenario" button, memory of past incidents.

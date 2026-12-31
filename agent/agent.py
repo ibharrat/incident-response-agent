@@ -49,9 +49,13 @@ def investigate(incident: str) -> Report | None:
 
         # TODO 2: remember what Claude said. Append a message with role "assistant"
         #         and content = response.content (all the blocks, unchanged).
+        messages.append({"role": "assistant", "content": response.content})
 
         # TODO 3: if stop_reason is not "tool_use", Claude is not asking for a tool.
         #         Return response.parsed_output.
+
+        if response.stop_reason != "tool_use":
+            return response.parsed_output
 
         results = []
         for block in response.content:
@@ -62,10 +66,12 @@ def investigate(incident: str) -> Report | None:
                 #             "type":        "tool_result"
                 #             "tool_use_id": the block's id, so Claude knows which request this answers
                 #             "content":     the text the tool returned
-                raise NotImplementedError("TODO 4")   # delete this line when you have written it
+                tool_return: str = run_tool(block.name, block.input)
+                results.append({"type": "tool_result", "tool_use_id": block.id, "content": tool_return})
 
         # TODO 5: remember the results. Append ONE message with role "user"
         #         and content = results.
+        messages.append({"role": "user", "content": results})
 
     print(f"stopped: no report after {MAX_STEPS} steps")
     return None

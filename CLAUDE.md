@@ -7,7 +7,7 @@ finds the root cause, and proposes a fix that a human must approve.
 - Agent API: Python, FastAPI, Pydantic, Claude API (tool calling + structured outputs)
 - Demo services: Python (FastAPI) and one Go service, Postgres
 - Dashboard: Next.js + Postgres
-- Local: Docker Compose. Cloud (later): AWS via Terraform, ECS Fargate, CloudWatch, GitHub Actions
+- Runs locally with Docker Compose. No cloud deployment (Ian dropped AWS on 2026-12-30)
 
 ## How we work
 - Ian is learning: he writes the core agent and eval logic; Claude writes boilerplate

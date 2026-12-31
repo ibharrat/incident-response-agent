@@ -1,97 +1,57 @@
-# Experiments
+# Agent experiments
 
-What was tested, what was measured, and what changed because of it. Newest last.
+Can an AI agent find the root cause of a failure in a small online store? Each version of the agent
+investigates the same recorded incidents, with one change at a time, so a difference in score can be
+traced to that change.
 
-**Rules:** only measured numbers, never estimates. Every entry says how it was run and what
-its limits are. Results that surprised us or went badly are kept too.
+## Results
 
-| # | Date | Question | Answer |
-|---|---|---|---|
-| 1 | 2026-12-22 | Do database timeouts make an outage easier to diagnose? | Yes: fails in 1.5s and the log names the cause |
-| 2 | 2026-12-22 | How quickly does Prometheus notice a stopped service? | About 4s |
-| 3 | 2026-12-22 | What does a database outage look like in the metrics? | Error rate and latency jump; `up` doesn't move |
+| Version | What changed | Correct root cause | Average cost | Conclusion |
+|---|---|---|---|---|
+| incident-v1 | Baseline | not measured yet | not measured yet | |
 
-Agent accuracy scores (Phase 4) will be in the [README](../README.md#evals), with details here.
+## How it is tested
+
+- **Failures:** a crashed service, a locked database table, and a wrong setting in a deploy.
+- **Grading:** we cause each failure ourselves, so the correct answer is known. The agent never sees it.
+  Rules fixed on 2026-12-30, after looking at a few trial runs but before scoring any (`evals/grade.py`):
+  - Two pass/fail checks per incident: is the faulty service right, and is the category right?
+  - "Correct root cause" in the table means both are right. No partial credit.
+  - Every graded run gets one outcome: correct, wrong (it named a wrong service or category), unsure (it said
+    `unknown`, and nothing it did name was wrong) or no report. Only correct counts towards the score.
+  - Hitting the step limit, or an answer that does not fit the report format, counts as no report.
+  - A run stopped by something outside the agent (such as a lost connection) is not graded: it is kept, listed
+    and repeated. A score is only published once every run is graded.
+  - Runs of different agent versions or models are never added together.
+  - A person also reads each written root cause, and notes right labels given for a wrong reason.
+
+  | Failure | Correct service | Correct category |
+  |---|---|---|
+  | Crash | inventory-svc | `crash` |
+  | Slow database | postgres | `slow_database` |
+  | Bad config | orders-api | `bad_config` |
+
+- **Fairness:** some incidents are kept aside and not looked at while improving the agent.
+- **Honesty:** only measured numbers, including the results that got worse.
 
 ---
 
-## 1. Database timeouts
+<!-- Copy this for each version. Newest last.
 
-**Question:** with Postgres stopped, does a time limit on database calls give a faster and
-clearer failure?
+## incident-v2: short name of the change
 
-**Method:** stop Postgres, then send one order to orders-api and one direct `POST /reserve` to
-inventory-svc. Run before and after adding the limits (1.5s in inventory-svc, 2s in orders-api).
+**Why:** the mistake in the previous version that this should fix
+**Change:** the one thing that is different (link to the commit)
 
-| | Before | After |
+| | incident-v1 | incident-v2 |
 |---|---|---|
-| Direct `/reserve` | no answer; test client gave up at 6.0s | 500 in 1.5s |
-| Order through orders-api | 503 in 2.0s | 503 in 1.5s |
-| Cause in the inventory-svc log | `context canceled` | `context deadline exceeded` |
+| Crash | | |
+| Slow database | | |
+| Bad config | | |
+| **Total correct** | | |
+| Average cost | | |
 
-**Conclusion:** "context canceled" only says the caller hung up. "Deadline exceeded" says the
-database didn't answer in time, which is a far better clue for the agent. The inner limit (1.5s)
-must be shorter than the caller's (2s), or the caller leaves before the real cause is known.
-
-**Also checked:** with the `orders` table locked, saving failed after 2.1s and the reserved stock
-was put back (99998 before and after).
-
-**Limits:** one run each.
-
-## 2. Detecting a stopped service
-
-**Question:** how long until Prometheus reports that a service is down?
-
-**Method:** stop inventory-svc and poll the `up` metric until it changes, then start it again.
-Prometheus scrapes every 5s.
-
-| Event | Time to show in `up` |
-|---|---|
-| Service stopped | 4s |
-| Service started again | 5s |
-
-**Conclusion:** detection takes about one scrape interval.
-
-**Limits:** one run; timed to the nearest second, starting after the stop/start command finished.
-
-## 3. Postgres outage under steady traffic
-
-**Question:** which metrics reveal a database outage?
-
-**Method:** about 4 orders/s for just over a minute, with Postgres stopped for roughly 20s in the
-middle. Queries from [queries.md](../observability/queries.md), each covering the last 30s.
-Result of the orders: 191 confirmed (201), 107 failed (503).
-
-| Time | State | orders-api error rate | orders-api p95 | inventory-svc error rate | inventory-svc p95 | `up` (both) |
-|---|---|---|---|---|---|---|
-| 16s | normal | 0% | 0.05s | no errors | 0.02s | 1 |
-| 29s | Postgres stopped | 30% | 1.92s | 30% | 1.95s | 1 |
-| 41s | Postgres stopped | 75% | 1.97s | 88% | 1.97s | 1 |
-| 54s | Postgres restarted | 73% | 2.34s | 70% | 1.95s | 1 |
-| 67s | recovering | 35% | 2.34s | 13% | 1.80s | 1 |
-
-**Conclusions:**
-- `up` stayed at 1 throughout: the services were running but not working. The alert must use the
-  error rate.
-- Both services show the same symptoms, so metrics alone don't say which one is at fault. The
-  agent needs the logs as well.
-- Metrics lag behind recovery, because each reading still includes the last 30s.
-
-**Surprise:** in a separate single request, the same outage failed in under 0.25s instead of
-hitting the 1.5s limit. An outage can look fast or slow, so latency alone isn't a reliable signal.
-
-**Limits:** one run on a laptop. p95 is estimated from histogram buckets. The script wasn't saved;
-repeat this with the load generator (1.5) and chaos script (Phase 2).
-
----
-
-## Template
-
-```
-## N. Title
-**Question:**    what we want to find out
-**Method:**      what was run, with which settings, on which commit
-**Result:**      table of measured numbers
-**Conclusion:**  what it means, and what changed because of it
-**Limits:**      number of runs, and what this doesn't prove
-```
+**Conclusion:** did it work, and what I learned
+**Limits:** model, number of incidents and runs, and what this doesn't prove
+**Reproduce:** the script and command that produced these numbers
+-->
