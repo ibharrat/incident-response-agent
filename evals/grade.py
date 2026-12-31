@@ -1,30 +1,26 @@
 """Grade saved agent runs against the known cause of each failure.
 
-    python evals/grade.py crash=docs/runs/A.json bad-config=docs/runs/B.json
+    python evals/grade.py RUN.json RUN.json ...
 
-We caused each failure with chaos.py, so the correct answer is known. The rules are in
-docs/experiments.md. The agent never sees this file.
+Each run names the recorded incident it was given ("recording": "crash-3"). The correct answer
+was saved in that recording when we caused the failure. The rules are in docs/experiments.md.
+The agent never sees this file or the answer.
 """
 
 import json
 import sys
 from pathlib import Path
 
-# scenario in chaos.py -> the two fields of the report that must match
-ANSWERS = {
-    "crash":      {"faulty_service": "inventory-svc", "category": "crash"},
-    "slow-db":    {"faulty_service": "postgres",      "category": "slow_database"},
-    "bad-config": {"faulty_service": "orders-api",    "category": "bad_config"},
-}
+RECORDINGS = Path(__file__).resolve().parent / "incidents"
+SCENARIOS = ["crash", "slow-db", "bad-config"]
 OUTCOMES = ["correct", "wrong", "unsure", "no_report"]   # every run gets exactly one
 
 
-def grade(report: dict | None, scenario: str) -> dict:
-    """Compare one report with the known answer. `report` is None if the agent gave none."""
+def grade(report: dict | None, answer: dict) -> dict:
+    """Compare one report with the correct answer. `report` is None if the agent gave none."""
     if report is None:
         return {"service": False, "category": False, "outcome": "no_report"}
 
-    answer = ANSWERS[scenario]
     service = report["faulty_service"] == answer["faulty_service"]
     category = report["category"] == answer["category"]
 
@@ -47,16 +43,25 @@ def problem_with(run: dict) -> str | None:
     return None
 
 
+def load_recording(run: dict, path: str) -> dict:
+    """The recorded incident this run was given: it holds the correct answer."""
+    name = run.get("recording")
+    if not name:
+        sys.exit(f"{path} does not name a recording (a live trial?), so it has no saved answer to grade against")
+    file = RECORDINGS / f"{name}.json"
+    if not file.exists():
+        sys.exit(f"{path} names the recording {name}, but {file} does not exist")
+    return json.loads(file.read_text(encoding="utf-8"))
+
+
 def main() -> None:
     if len(sys.argv) < 2:
-        sys.exit("usage: python evals/grade.py SCENARIO=RUN.json ...")
+        sys.exit("usage: python evals/grade.py RUN.json ...")
 
     runs = []
-    for argument in sys.argv[1:]:
-        scenario, _, path = argument.partition("=")
-        if scenario not in ANSWERS or not path:
-            sys.exit(f"expected SCENARIO=RUN.json with a scenario from {list(ANSWERS)}, got {argument}")
-        runs.append((scenario, path, json.loads(Path(path).read_text(encoding="utf-8"))))
+    for path in sys.argv[1:]:
+        run = json.loads(Path(path).read_text(encoding="utf-8"))
+        runs.append((load_recording(run, path), path, run))
 
     # Refuse input that would give a misleading total.
     if len({Path(path).resolve() for _, path, _ in runs}) < len(runs):
@@ -65,20 +70,20 @@ def main() -> None:
         sys.exit("these runs used different agent code or models: grade each version separately")
 
     grades = []
-    for scenario, path, run in runs:
+    for recording, path, run in runs:
         if problem := problem_with(run):
-            print(f"{scenario:11} NOT GRADED, repeat this run: {problem}  ({path})")
+            print(f"{recording['id']:12} NOT GRADED, repeat this run: {problem}  ({path})")
             continue
-        result = grade(run["report"], scenario)
-        grades.append((scenario, result))
-        print(f"{scenario:11} {result['outcome']:10} service={'yes' if result['service'] else 'no':4}"
+        result = grade(run["report"], recording["answer"])
+        grades.append((recording["truth"]["scenario"], result))
+        print(f"{recording['id']:12} {result['outcome']:10} service={'yes' if result['service'] else 'no':4}"
               f"category={'yes' if result['category'] else 'no':4}({path})")
 
-    print(f"\n{'':11} runs  service  category  " + "  ".join(OUTCOMES))
-    for name in [*ANSWERS, "total"]:
+    print(f"\n{'':12} runs  service  category  " + "  ".join(OUTCOMES))
+    for name in [*SCENARIOS, "total"]:
         group = [g for s, g in grades if name in (s, "total")]
         counts = [sum(g["outcome"] == o for g in group) for o in OUTCOMES]
-        print(f"{name:11} {len(group):4}  {sum(g['service'] for g in group):7}  "
+        print(f"{name:12} {len(group):4}  {sum(g['service'] for g in group):7}  "
               f"{sum(g['category'] for g in group):8}  "
               + "  ".join(f"{c:{len(o)}}" for c, o in zip(counts, OUTCOMES)))
     if len(grades) < len(runs):

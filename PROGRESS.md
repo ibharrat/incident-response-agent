@@ -161,18 +161,20 @@
     1,585 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-slow-db.json
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
-- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, save the correct answer with each
-  incident, vary the incidents (harmless deploys, different timing), and calculate average cost
+- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, build the
+  replay and calculate average cost
 - [ ] Phase 4 recorder (Claude, 2026-12-30): evals/incidents.py (the 15 incidents, 6 held out; Ian approved the plan) and
   evals/record_incident.py (causes one for real, saves the tools' answers to every possible call, resets)
   - chaos.py can now crash any service, lock either table and deploy any wrong setting. Tried briefly on 2026-12-30: a 0.001s
     timeout, https, a locked `orders` table, and killing postgres or orders-api all stopped valid orders; reset undid each one
   - Fixed: deploy.py put earlier changes back to their defaults, so its history could disagree with what was running
   - [x] Test recording of crash-1 (2026-12-30): checked by hand, evidence complete and nothing gives the answer away
-  - [ ] Record the other 14 (started 2026-12-30, 7:58 PM, about 3 h 20 min), then check them. For the held-out ones, run only
-    automatic checks and do not read the evidence
-  - [ ] Replay the recordings to the agent, and make grade.py read the answer from each recording (its fixed table is
-    wrong for incidents where postgres or orders-api crashes)
+  - [x] Recorded the other 14 (2026-12-30, 7:58 to 11:18 PM), none needed repeating. All 15 pass automatic checks (all 10
+    calls saved, right answer, timing as planned, nothing gives the answer away). The practice ones were also read;
+    the 6 held-out ones were not, so their evidence stays unseen
+  - [x] grade.py reads the correct answer from the recording each run names (2026-12-30). The live trials name no
+    recording, so it refuses to grade them
+  - [ ] Replay the recordings to the agent. It must save "recording": "<incident id>" in each run file for grade.py
 - [ ] Phase 4 grader: evals/grade.py + test_grade.py (Claude wrote them at Ian's request, 2026-12-30). Ian chose several
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
 

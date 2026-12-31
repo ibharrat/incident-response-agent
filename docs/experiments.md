@@ -13,7 +13,7 @@ traced to that change.
 ## How it is tested
 
 - **Failures:** a crashed service, a locked database table, and a wrong setting in a deploy.
-- **Grading:** we cause each failure ourselves, so the correct answer is known. The agent never sees it.
+- **Grading:** we cause each failure ourselves, so the correct answer is known and saved in each recording. The agent never sees it.
   Rules fixed on 2026-12-30, after looking at a few trial runs but before scoring any (`evals/grade.py`):
   - Two pass/fail checks per incident: is the faulty service right, and is the category right?
   - "Correct root cause" in the table means both are right. No partial credit.
