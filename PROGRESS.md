@@ -162,7 +162,8 @@
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
 - [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. All eval tools are built and checked; no scored run yet
-  1. Ian reviews the grader, and picks the number of runs per incident (Claude suggests 3)
+  1. Ian reviews the grader, picks the number of runs per incident (Claude suggests 3), and decides when to read the
+     held-out answers (see "Undecided" below)
   2. One paid test run: `.venv\Scripts\python.exe evals/replay.py agent-v1 crash-1`, then read the saved file
   3. The full set: `.venv\Scripts\python.exe evals/replay.py agent-v1 all --runs 3` (finished runs are skipped)
   4. Score it: `.venv\Scripts\python.exe evals/grade.py evals/runs/agent-v1/*.json`, then fill in docs/experiments.md
@@ -187,7 +188,10 @@
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
   - Checked again 2026-12-31 (Claude). Fixed: a run stopped with Ctrl+C was saved as if the agent gave no report, and
     `*.json` did not work in PowerShell. Added: average cost, practice and held-out rows, a warning for an incomplete set
-  - Open question: the rules say a person reads each written root cause. Reading the held-out ones would unblind them
+  - **Undecided, come back to this next session (Ian):** when do we read the written root causes of the 6 held-out incidents?
+    The rules say a person reads every one, to catch right labels given for a wrong reason. But reading the held-out ones
+    while improving the agent means they are no longer unseen. Claude suggests: read only the practice ones while
+    improving, and the held-out ones once at the very end. Then update the rule in docs/experiments.md
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Everything runs locally.
