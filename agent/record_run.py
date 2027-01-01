@@ -1,6 +1,6 @@
 """Run the agent once, unchanged, and save everything that happened to a JSON file.
 
-    python agent/record_run.py docs/runs/NAME.json "Customers say their orders are failing."
+    python agent/record_run.py OUTPUT.json "Customers say their orders are failing."
 
 The file holds what the tools returned, what Claude replied and the tokens used, so any claim
 about a run can be checked later. It never overwrites an earlier run, and a run that fails is saved too.

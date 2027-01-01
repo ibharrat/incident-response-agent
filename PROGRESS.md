@@ -152,13 +152,13 @@
   - It again took the oldest log line it was shown as the start (21:15:11; the first 503 was 21:14:22), and suggested
     adding a restart policy, though one exists (`on-failure`; no tool shows it, and Docker ignores it after a manual kill)
   - [x] bad-config, 2026-12-30 (one look, not an eval): correct, `bad_config` / orders-api, in 3 steps with 24,890 input +
-    1,504 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-bad-config.json
+    1,504 output tokens. Recording deleted 2027-01-01 (still in git history)
   - Third time it took the oldest log line it was shown as the start (said 00:10:02; the first 503 was 00:08:22)
   - agent/record_run.py (Claude): runs the agent unchanged and saves every tool result, reply and token count
   - Run bad-config before slow-db, and wait until get_metrics shows 10 clean minutes: a reset does not clear Prometheus,
     and slow-db leaves lock messages in the Postgres log
   - [x] slow-db, 2026-12-30 (one look, not an eval): correct, `slow_database` / postgres, in 3 steps with 22,639 input +
-    1,585 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-slow-db.json
+    1,585 output tokens. Recording deleted 2027-01-01 (still in git history)
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
 - [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. All eval tools are built and checked; no scored run yet

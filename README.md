@@ -111,7 +111,6 @@ evals/                        MEASURES THE AGENT
   record_incident.py          causes an incident for real and saves the evidence
   incidents/                  the recorded incidents
   grade.py, test_grade.py     the grader, and the checks on the grader itself
-docs/runs/                    full recordings of single agent runs
 docs/experiments.md           what was tested, measured and learned
 ```
 
