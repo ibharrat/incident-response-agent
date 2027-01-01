@@ -161,8 +161,11 @@
     1,585 output tokens. Full recording: docs/runs/2026-12-30-agent-v1-slow-db.json
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
-- [ ] **RESUME HERE:** Phase 4. Before scoring: Ian reviews the grader, build the
-  replay and calculate average cost
+- [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. All eval tools are built and checked; no scored run yet
+  1. Ian reviews the grader, and picks the number of runs per incident (Claude suggests 3)
+  2. One paid test run: `.venv\Scripts\python.exe evals/replay.py agent-v1 crash-1`, then read the saved file
+  3. The full set: `.venv\Scripts\python.exe evals/replay.py agent-v1 all --runs 3` (finished runs are skipped)
+  4. Score it: `.venv\Scripts\python.exe evals/grade.py evals/runs/agent-v1/*.json`, then fill in docs/experiments.md
 - [ ] Phase 4 recorder (Claude, 2026-12-30): evals/incidents.py (the 15 incidents, 6 held out; Ian approved the plan) and
   evals/record_incident.py (causes one for real, saves the tools' answers to every possible call, resets)
   - chaos.py can now crash any service, lock either table and deploy any wrong setting. Tried briefly on 2026-12-30: a 0.001s
@@ -174,9 +177,17 @@
     the 6 held-out ones were not, so their evidence stays unseen
   - [x] grade.py reads the correct answer from the recording each run names (2026-12-30). The live trials name no
     recording, so it refuses to grade them
-  - [ ] Replay the recordings to the agent. It must save "recording": "<incident id>" in each run file for grade.py
+  - [x] Replay: evals/replay.py + test_replay.py (Claude, 2026-12-31). Only the functions behind the tools are swapped, so
+    the agent and its argument checks run unchanged. Runs go to evals/runs/VERSION/; interrupted batches can be continued
+    - [x] `find_answer` (Claude wrote it at Ian's request, 2026-12-31); `python evals/test_replay.py` passes.
+      Ian still to explain replay back
+    - Checked without calling Claude, using a solved copy outside the repo and a fake Claude: saving, skipping finished
+      runs, setting aside a lost connection, and grading
 - [ ] Phase 4 grader: evals/grade.py + test_grade.py (Claude wrote them at Ian's request, 2026-12-30). Ian chose several
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
+  - Checked again 2026-12-31 (Claude). Fixed: a run stopped with Ctrl+C was saved as if the agent gave no report, and
+    `*.json` did not work in PowerShell. Added: average cost, practice and held-out rows, a warning for an incomplete set
+  - Open question: the rules say a person reads each written root cause. Reading the held-out ones would unblind them
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Everything runs locally.
