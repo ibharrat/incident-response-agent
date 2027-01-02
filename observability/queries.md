@@ -1,6 +1,7 @@
 # Prometheus queries
 
-Paste these into http://localhost:9090. The agent's `get_metrics` tool will use the same ones.
+Paste these into http://localhost:9090. The agent's `get_metrics` tool uses the
+same three calculations for one service at a time, with `[1m]` instead of `[30s]`.
 `[30s]` means "look at the last 30 seconds". `sum by (job)` gives one line per service.
 
 **Is each service answering?** (1 = yes, 0 = no)

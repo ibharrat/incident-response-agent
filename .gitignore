@@ -7,17 +7,6 @@
 __pycache__/
 *.pyc
 .venv/
-.pytest_cache/
-
-# node
-node_modules/
-.next/
-
-# terraform
-.terraform/
-*.tfstate
-*.tfstate.*
-*.tfvars
 
 # written by demo-store/deploy.py
 demo-store/deploys.jsonl

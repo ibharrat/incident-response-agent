@@ -1,12 +1,12 @@
 # incident-response-agent
 
 An AI on-call agent that investigates failures in a small microservice system,
-finds the root cause, and proposes a fix that a human must approve.
+finds the root cause, and proposes a fix for a human to decide on.
 
 ## Stack
-- Agent API: Python, FastAPI, Pydantic, Claude API (tool calling + structured outputs)
+- Agent: a Python terminal script, Pydantic, Claude API (tool calling + structured outputs)
 - Demo services: Python (FastAPI) and one Go service, Postgres
-- Dashboard: Next.js + Postgres
+- Dashboard (not built yet): in the terminal, Python (Ian dropped the Next.js web page on 2027-01-01)
 - Runs locally with Docker Compose. No cloud deployment (Ian dropped AWS on 2026-12-30)
 
 ## How we work

@@ -2,7 +2,7 @@
 
 An AI on-call agent that investigates failures in a microservice system the way an
 on-call engineer would: it reads logs, checks metrics and looks at recent deploys,
-finds the root cause, and proposes a fix. **No fix runs until a human approves it.**
+finds the root cause, and proposes a fix. **It only proposes: a human decides.**
 
 > Status: in development. See [PROGRESS.md](PROGRESS.md).
 
@@ -12,58 +12,48 @@ finds the root cause, and proposes a fix. **No fix runs until a human approves i
 |---|---|
 | **AI agent** | Python, Claude API (tool calling, structured outputs), Pydantic |
 | **Backend services** | Python (FastAPI), Go (net/http, pgx) |
-| **Frontend** | Next.js, React, TypeScript |
 | **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
-| **Observability** | Structured JSON logging, Prometheus, cAdvisor |
+| **Observability** | Structured JSON logging, Prometheus |
 | **Infrastructure** | Docker, Docker Compose |
-| **CI/CD and testing** | GitHub Actions, pytest, automated eval suite with graders |
+| **Evaluation** | Automated evals: 15 recorded incidents, replay, pass/fail grader |
 
 ## Architecture
 
-This is the full design. The first version is smaller: see the [roadmap](#roadmap).
-
 ```
- load-gen ──orders──►┌─────────── DEMO STORE (the system that breaks) ───────────┐
-                     │                                                           │
- chaos.py ──breaks──►│   orders-api (Python) ──────► inventory-svc (Go)          │
-                     │            │                        │                     │
-                     │            └──────► Postgres ◄──────┘                     │
-                     │                                                           │
-                     └─────────────────────────────┬─────────────────────────────┘
-                                                   │ emits JSON logs, metrics,
-                                                   │ container status; deploy.py
-                                                   ▼ records every change
-                     ┌───────────────── TELEMETRY (the evidence) ────────────────┐
-                     │  container logs · Prometheus metrics · container status · │
-                     │  deploy history                                           │
-                     └──────────────┬─────────────────────────────▲──────────────┘
-                   alert rule fires │                             │ tools READ the
-                    POST /incidents │                             │ evidence (read-only)
-                                    ▼                             │
-                     ┌─────────────────────── AGENT API (FastAPI) ───────────────┐
-                     │  Claude tool-calling loop → root-cause report + proposed  │
-                     │  fix. Never touches the store directly.                   │
-                     └─────────────────────────────┬─────────────────────────────┘
-                                                   ▼ saves report as "pending"
-                     ┌─────────────────────┐   ┌───────────────────────────────┐
-                     │ DASHBOARD (Next.js) │◄─►│ Postgres (agent DB)           │
-                     │ human approves fix  │   │ incidents · steps · approvals │
-                     └──────────┬──────────┘   └───────────────────────────────┘
-                                │
-                                └─ approved fix only ─► executor ─► Docker restarts or
-                                                                    rolls back the store
+ THE STORE, LIVE                                    EVALS, REPLAYED
+
+ load-gen ──orders──► orders-api ──► inventory-svc   record_incident.py breaks the store for
+                          │               │          real, and saves what every tool returns
+ chaos.py ──breaks──►     └──► Postgres ◄─┘                          │
+                          │                                          ▼
+                          ▼                          15 recorded incidents, each with
+ container logs and status · Prometheus              its known correct answer
+ metrics · deploy history                                            │
+                          │                                          │
+                          └───────────────┬──────────────────────────┘
+                                          ▼  the same four read-only tools
+                        ┌─────────────── AGENT ───────────────┐
+                        │ Claude picks a tool, our code runs  │
+                        │ it, repeat until the cause is found │
+                        └─────────────────┬───────────────────┘
+                                          ▼
+                     report: evidence, root cause, proposed fix
+                                          │
+                          ┌───────────────┴───────────────┐
+                          ▼                               ▼
+              a human decides on the fix      grade.py scores it (evals only)
 ```
 
 ## How an incident flows
 
-1. **Failure:** `chaos.py` breaks the system, for example by filling the disk on `inventory-svc`.
-2. **Trigger:** an alert rule (error rate > 5% for 1 minute) sends `POST /incidents` to the agent API.
+1. **Failure:** `chaos.py` breaks the store, for example by locking a database table.
+2. **Start:** a person runs the agent in the terminal and describes the problem:
+   "Customers say their orders are failing."
 3. **Investigation:** the agent runs a tool-calling loop. The model asks for a tool,
    our Python code runs it, and the result goes back to the model, until it has enough evidence.
-4. **Report:** the agent returns a structured report (Pydantic model): root cause,
-   evidence, confidence, and a proposed fix.
-5. **Approval:** the proposal is stored as `pending`. A human approves or rejects it
-   in the dashboard. Only an approved fix is executed.
+4. **Report:** the agent returns a structured report (Pydantic model): evidence, root cause,
+   kind of failure, faulty service and a proposed fix.
+5. **Decision:** a human reads the proposal and decides. The agent has no way to run a fix.
 
 ## Components
 
@@ -72,11 +62,10 @@ This is the full design. The first version is smaller: see the [roadmap](#roadma
 | `demo-store/` | Docker Compose, PostgreSQL | The system that breaks: services, database, load generator, deploy tool |
 | `demo-store/services/orders-api` | Python, FastAPI | Demo service: takes orders, calls inventory |
 | `demo-store/services/inventory-svc` | Go | Demo service: tracks stock in Postgres |
-| `observability/` | Prometheus, cAdvisor | Collects the metrics the agent reads |
+| `observability/` | Prometheus | Collects the metrics the agent reads |
 | `chaos/` | Python, Docker SDK | Injects realistic failures |
-| `agent/` | Python, FastAPI, Pydantic, Claude API | Investigates incidents, proposes fixes |
-| `evals/` | Python | Replays recorded incidents and grades the agent |
-| `dashboard/` | Next.js, PostgreSQL | Incident timeline, agent steps, approve/reject |
+| `agent/` | Python, Claude API, Pydantic | Investigates incidents, proposes fixes |
+| `evals/` | Python | Records incidents, replays them to the agent and grades it |
 
 ### What's in the repo today
 
@@ -110,6 +99,7 @@ evals/                        MEASURES THE AGENT
   incidents.py                the 15 planned incidents and their correct answers
   record_incident.py          causes an incident for real and saves the evidence
   incidents/                  the recorded incidents
+  replay.py, test_replay.py   gives recorded incidents to the agent, and the checks on that
   grade.py, test_grade.py     the grader, and the checks on the grader itself
 docs/experiments.md           what was tested, measured and learned
 ```
@@ -145,6 +135,13 @@ python -m venv .venv                                        # first time only
 .venv/Scripts/python chaos/chaos.py reset                   # undo any of them, clear orders, refill stock
 ```
 
+To run the agent on the live store (needs `ANTHROPIC_API_KEY` in `.env`, and costs money):
+
+```
+.venv/Scripts/pip install -r agent/requirements.txt         # first time only
+.venv/Scripts/python agent/agent.py "Customers say their orders are failing."
+```
+
 Left running nonstop, load-gen sells out the lowest-stock product in about two days, and orders
 for it then return 409.
 
@@ -157,35 +154,32 @@ for it then return 409.
 | `get_recent_changes()` | read | Last 10 config changes: time, service, setting, old and new value |
 | `get_service_status()` | read | Every service: state, start time, health check, exit code, Prometheus `up` |
 
-Fixes (`restart_service`, `rollback_deploy`, `scale_service`) are **not** tools the
-model can call. The model can only *propose* one in its report, and the proposal waits
-for human approval.
+There is no tool that changes anything. The model can only *propose* a fix in its report,
+and a human decides what to do with it.
 
 ## Failure scenarios
 
 | Scenario | Injected by | Expected root cause |
 |---|---|---|
-| Crash | killing the container | process exited / crash loop |
-| Out of memory | memory limit set too low | OOM kill |
-| Disk full | filling the container's disk | no space left on device |
-| Bad config | deploy with the wrong port for `inventory-svc` | config change in a recent deploy |
-| Slow database | a forgotten transaction locking the `products` table | blocked queries, database lock |
+| Crash | killing a container | the service was killed and is not running |
+| Bad config | deploying a wrong setting to `orders-api` | config change in a recent deploy |
+| Slow database | a forgotten transaction locking a table | blocked queries, database lock |
 
-The first version covers crash, slow database and bad config. Out of memory and disk full come later.
+The 15 recorded incidents are variations of these three. Out of memory and disk full may come later.
 
 ## Design decisions
 
 - **Runs on one machine.** Everything runs in Docker Compose: changes take seconds, cost
   nothing, and reset easily, and anyone can start the whole system with one command.
-- **The agent doesn't know where its data comes from.** Tools read from a
-  `TelemetrySource` interface with two implementations: **live** (the running system)
-  and **snapshot** (a recorded incident saved as JSON). Each failure is recorded once
-  and replayed in evals, so eval runs are fast, cheap and repeatable: the agent sees
-  exactly the same evidence each time, so a score change means the agent changed.
+- **The agent doesn't know where its data comes from.** The same four tools
+  work on the **live** store or on a **recording** (an incident saved as JSON): `replay.py` swaps
+  only the functions behind them, so the agent's code does not change. Each failure is recorded once
+  and replayed in evals, so every version of the
+  agent sees exactly the same evidence.
 - **Tools read, humans act.** The model can only gather information. Anything that
-  changes the system is a proposal that a human approves.
+  changes the system is only a proposal for a human.
 - **Structured output.** The report is a Pydantic model, not free text, so evals can
-  grade it automatically and the dashboard can display it reliably.
+  grade it automatically.
 
 ## Evals
 
@@ -206,7 +200,7 @@ Experiments run along the way, with methods and measurements: [docs/experiments.
 2. Chaos script: crash, slow database, bad config (done)
 3. agent-v1: a terminal script that investigates and proposes a fix (done)
 4. Eval suite: 15 recorded incidents, baseline score, then iterate (in progress)
-5. Write-up and demo video
-6. Replay page: step through saved investigations in the browser
+5. Terminal dashboard: watch an investigation, live or saved, in the terminal
+6. Write-up and demo video
 
-Later: out of memory and disk full scenarios, approving fixes in the dashboard.
+Possible later: out of memory and disk full scenarios, approving and running fixes from the dashboard.

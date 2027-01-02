@@ -91,7 +91,7 @@
 - [ ] 2.2/2.3 review: explained to Ian, not yet explained back. Open question: why does `status` show
   everything healthy during `slow-db`? (/health only pings the database, it never touches `products`)
 - 2.4 (measure each scenario, record in docs/experiments.md) moved into Phase 4, where every failure is recorded anyway
-- Later: README says disk full hits inventory-svc, but it never writes to disk; use Postgres instead
+- If disk full is ever added: use Postgres, because inventory-svc never writes to disk
 
 ## Phase 3 — agent-v1 (trials done 2026-12-30; next: Phase 4)
 - Decisions (Ian, 2026-12-28): Claude API instead of OpenAI (no agent code existed yet, so nothing to port);
@@ -245,14 +245,10 @@
 
 ## Decisions for later phases
 Written before the plan below was scoped down; where they differ, the plan wins (phase numbers too).
-- Showcase plan: README with demo GIF/video + results table (primary); free read-only live
-  dashboard on Vercel replaying real recorded investigations (no live Claude calls).
-- Phase 6 therefore needs a read-only "replay" mode in the dashboard.
+- Showcase plan: README with a demo GIF/video of the terminal dashboard + results table. No web page (Ian, 2027-01-01).
 - Before shipping: pin Python dependencies with hashes (uv or pip-tools lock file) for orders-api and
   the agent; requirements.txt currently uses >= ranges with no hash checking (Go has go.sum).
 - No storefront UI for the demo store (loadgen is the customer; FastAPI /docs for manual tests).
-  Instead the dashboard gets a "System" panel: per-service status, orders/sec and error-rate
-  chart from Prometheus, and a "Run chaos scenario" button for live demos.
 
 ## Plan (scoped down 2026-12-27)
 Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a real measured score.
@@ -261,10 +257,11 @@ Goal: the agent diagnoses 3 failures (crash, slow database, bad config), with a 
    and a simple first prompt. Keep the tools separate from the loop, so the evals can swap in recorded incidents.
 3. Phase 4, evals: measure each scenario (was 2.4), record about 15 incidents (5 per failure), baseline agent-v1 unchanged, then change one
    thing at a time and re-score on the same recordings. Keep some cases aside, unseen while improving.
-4. Phase 5, ship: README with a 60-90s video and the results table. Resume-ready from here.
-5. Phase 6, replay page: a simple page replaying saved investigations (free hosting, no Claude calls)
+4. Phase 5, terminal dashboard (Ian, 2027-01-01, instead of a web page): built once the agent is done. Shows the steps,
+   evidence and final report in the terminal, for a live run or a saved one (no Claude calls)
+5. Phase 6, ship: README with a 60-90s video of the dashboard and the results table. Resume-ready from here.
 6. ~~Phase 7, AWS~~ dropped 2026-12-30 (Ian): no time for it, and the agent and its evals show more skill.
    GitHub Actions was part of that phase; running the tests on each push is still possible without AWS
 
-Later, if there is time: out of memory (needs cAdvisor), disk full, agent web API, approve/reject in
-the dashboard, live system panel, "Run chaos scenario" button, memory of past incidents.
+Later, if there is time: out of memory (needs cAdvisor), disk full, agent web API and alerts
+that start it, approve/reject in the dashboard, GitHub Actions, memory of past incidents.
