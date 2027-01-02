@@ -19,29 +19,23 @@ finds the root cause, and proposes a fix. **It only proposes: a human decides.**
 
 ## Architecture
 
-```
- THE STORE, LIVE                                    EVALS, REPLAYED
+**Investigating a failure.** The agent can only read from the store, never change it.
 
- load-gen ──orders──► orders-api ──► inventory-svc   record_incident.py breaks the store for
-                          │               │          real, and saves what every tool returns
- chaos.py ──breaks──►     └──► Postgres ◄─┘                          │
-                          │                                          ▼
-                          ▼                          15 recorded incidents, each with
- container logs and status · Prometheus              its known correct answer
- metrics · deploy history                                            │
-                          │                                          │
-                          └───────────────┬──────────────────────────┘
-                                          ▼  the same four read-only tools
-                        ┌─────────────── AGENT ───────────────┐
-                        │ Claude picks a tool, our code runs  │
-                        │ it, repeat until the cause is found │
-                        └─────────────────┬───────────────────┘
-                                          ▼
-                     report: evidence, root cause, proposed fix
-                                          │
-                          ┌───────────────┴───────────────┐
-                          ▼                               ▼
-              a human decides on the fix      grade.py scores it (evals only)
+```mermaid
+flowchart LR
+    chaos["Chaos script"] -->|breaks| store["Demo store"]
+    store -->|logs, metrics,<br>status, deploys| agent["AI agent"]
+    agent -->|cause +<br>proposed fix| human["Human decides"]
+```
+
+**Measuring the agent.** Real failures were recorded once, so every version takes the same test.
+
+```mermaid
+flowchart LR
+    incidents["15 recorded<br>incidents"] -->|same evidence<br>every time| agent["AI agent"]
+    agent -->|report| grader["Grader"]
+    answers["Known<br>answers"] --> grader
+    grader --> score["Score"]
 ```
 
 ## How an incident flows
