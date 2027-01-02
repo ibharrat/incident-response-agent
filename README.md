@@ -6,17 +6,6 @@ finds the root cause, and proposes a fix. **It only proposes: a human decides.**
 
 > Status: in development. See [PROGRESS.md](PROGRESS.md).
 
-## Tech stack
-
-| Area | Technologies |
-|---|---|
-| **AI agent** | Python, Claude API (tool calling, structured outputs), Pydantic |
-| **Backend services** | Python (FastAPI), Go (net/http, pgx) |
-| **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
-| **Observability** | Structured JSON logging, Prometheus |
-| **Infrastructure** | Docker, Docker Compose |
-| **Evaluation** | Automated evals: 15 recorded incidents, replay, pass/fail grader |
-
 ## Architecture
 
 **Investigating a failure.** The evidence is logs, metrics, service status and recent deploys. The agent can
@@ -37,6 +26,31 @@ only read it, never change the store. Its report gives the cause and a proposed 
 └──────────────┘                                  ▲
                                             known answers
 ```
+
+## Results
+
+**agent-v1 found the correct root cause in 39 of 45 test runs (87%), at about $0.003 per investigation.**
+
+| Version | What changed | Practice (9 incidents) | Held out (6 incidents) | Cost per run |
+|---|---|---|---|---|
+| agent-v1 | Baseline | 24 of 27 correct (89%) | 15 of 18 correct (83%) | $0.0032 |
+
+The test is 15 real failures, caused on purpose and recorded, so the correct answer is known. Every version
+uses Claude Haiku 5.5 and investigates each incident 3 times. Held-out incidents are not looked at
+while improving the agent, to show whether it really got better.
+
+Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
+
+## Tech stack
+
+| Area | Technologies |
+|---|---|
+| **AI agent** | Python, Claude API (tool calling, structured outputs), Pydantic |
+| **Backend services** | Python (FastAPI), Go (net/http, pgx) |
+| **Data** | PostgreSQL (plain SQL with psycopg and pgx) |
+| **Observability** | Structured JSON logging, Prometheus |
+| **Infrastructure** | Docker, Docker Compose |
+| **Evaluation** | Automated evals: 15 recorded incidents, replay, pass/fail grader |
 
 ## How an incident flows
 
@@ -176,21 +190,6 @@ The 15 recorded incidents are variations of these three. Out of memory and disk 
   changes the system is only a proposal for a human.
 - **Structured output.** The report is a Pydantic model, not free text, so evals can
   grade it automatically.
-
-## Evals
-
-A suite of recorded incidents, each with a known root cause and automated graders that
-check whether the agent identified it. The score is tracked across agent versions. The model stays
-the same, so a change in score comes from the code.
-
-| Version | What changed | Practice (9 incidents) | Held out (6 incidents) | Cost per run |
-|---|---|---|---|---|
-| agent-v1 | Baseline | 24 of 27 correct (89%) | 15 of 18 correct (83%) | $0.0032 |
-
-Every version uses Claude Haiku 5.5 and investigates each incident 3 times. Held-out incidents are not looked at
-while improving the agent, to show whether it really got better.
-
-Experiments run along the way, with methods and measurements: [docs/experiments.md](docs/experiments.md).
 
 ## Roadmap
 
