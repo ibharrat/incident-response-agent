@@ -32,8 +32,7 @@ def investigate(incident: str) -> Report | None:
     """Run the loop. Returns the report, or None if there isn't one."""
     client = make_client()
 
-    # TODO 1: start the conversation. `messages` is a list holding one message:
-    #         role "user", content = the incident text.
+    # The whole conversation. Claude remembers nothing between requests, so all of it is sent every time.
     messages = [{"role": "user", "content": incident}]
 
     for step in range(1, MAX_STEPS + 1):
@@ -47,13 +46,10 @@ def investigate(incident: str) -> Report | None:
         )
         print(f"step {step}: {response.stop_reason}")
 
-        # TODO 2: remember what Claude said. Append a message with role "assistant"
-        #         and content = response.content (all the blocks, unchanged).
+        # Remember what Claude said: all the blocks, unchanged.
         messages.append({"role": "assistant", "content": response.content})
 
-        # TODO 3: if stop_reason is not "tool_use", Claude is not asking for a tool.
-        #         Return response.parsed_output.
-
+        # Claude is not asking for a tool, so it is finished.
         if response.stop_reason != "tool_use":
             return response.parsed_output
 
@@ -61,16 +57,11 @@ def investigate(incident: str) -> Report | None:
         for block in response.content:
             if block.type == "tool_use":
                 print(f"   {block.name} {block.input}")
-                # TODO 4: run the tool with run_tool(name, arguments), then append a
-                #         dictionary to `results` with three keys:
-                #             "type":        "tool_result"
-                #             "tool_use_id": the block's id, so Claude knows which request this answers
-                #             "content":     the text the tool returned
+                # The id tells Claude which of its requests this result answers.
                 tool_return: str = run_tool(block.name, block.input)
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": tool_return})
 
-        # TODO 5: remember the results. Append ONE message with role "user"
-        #         and content = results.
+        # All the results go back together, in one message.
         messages.append({"role": "user", "content": results})
 
     print(f"stopped: no report after {MAX_STEPS} steps")
