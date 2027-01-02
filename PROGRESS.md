@@ -161,16 +161,13 @@
     1,585 output tokens. Recording deleted 2027-01-01 (still in git history)
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
-- [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. Everything is built and rehearsed; no paid or scored run yet
-  1. Claude and Ian go through all of evals/ until Ian can explain it: incidents.py, crash-1.json,
-     record_incident.py, replay.py + agent/record_run.py, grade.py, read_reports.py, the two tests
-  2. One paid test run: `.venv\Scripts\python.exe evals/replay.py agent-v1 crash-1`, then read the saved file
-  3. The full set: `.venv\Scripts\python.exe evals/replay.py agent-v1 all --runs 3` (finished runs are skipped)
-  4. Score it: `.venv\Scripts\python.exe evals/grade.py evals/runs/agent-v1/*.json`
-  5. Read the practice reports: `.venv\Scripts\python.exe evals/read_reports.py agent-v1`, then fill in docs/experiments.md
-  - Do not edit agent.py, tools.py or report.py until the baseline is finished: the grader refuses to mix code versions
-  - Rehearsed 2027-01-01 with a fake Claude (no API calls): 45 runs, a lost connection, continuing, grading and reading
-  - Estimated cost of the full set: about $0.15 (45 x ~$0.0032, from the tokens of the two live trials)
+- [x] agent-v1 baseline, 2027-01-01: 39 of 45 correct (practice 24/27, held out 15/18), $0.0032 per run. Right service every
+  time; all 6 misses are crashes labelled `unknown`. Details and checks in docs/experiments.md; runs in evals/runs/agent-v1/
+- [ ] **RESUME HERE:** agent-v2. Change one thing, then run the same commands with `agent-v2`
+  - Suggested change: say in report.py what counts as a crash (a stopped service is a crash even if what stopped it is unknown)
+  - Ian still to: read the practice reports (`evals/read_reports.py agent-v1`), and finish the walkthrough of evals/
+    (started incidents.py; then record_incident.py, replay.py + agent/record_run.py, grade.py, read_reports.py, the tests)
+  - Slow database and bad config are already at 15/15: harder incidents would be needed to show progress there
 - [ ] Phase 4 recorder (Claude, 2026-12-30): evals/incidents.py (the 15 incidents, 6 held out; Ian approved the plan) and
   evals/record_incident.py (causes one for real, saves the tools' answers to every possible call, resets)
   - chaos.py can now crash any service, lock either table and deploy any wrong setting. Tried briefly on 2026-12-30: a 0.001s

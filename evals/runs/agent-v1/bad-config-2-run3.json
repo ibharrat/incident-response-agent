@@ -1,0 +1,242 @@
+{
+  "started": "2027-01-02T03:45:22+00:00",
+  "model_requested": "claude-haiku-5-5",
+  "sdk": "2.25.0",
+  "incident": "Customers say their orders are failing.",
+  "recording": "bad-config-2",
+  "sha256": {
+    "agent.py": "242c07592af1dcde2d0c14c81e4475fa8f7d0c5cded63ae1543f447f81116d8f",
+    "tools.py": "ea71ea187e93c3ef0e4cb9a9b3e327b7210ebdcfbbab0daa7b56ef7b2b10cf1e",
+    "report.py": "cf35e387c07aa64ac986960b387f6036bbf4d12c560469531c5123192483547d"
+  },
+  "events": [
+    {
+      "time": "2027-01-02T03:45:23+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "tool_use",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 1833,
+        "output_tokens": 155,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "id": "toolu_01MRybi6zmeS8ehi8hqNWjDR",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_service_status",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_016N3tvHQNqFWbH2Wj3r6mc6",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_recent_changes",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01Y7DVmsGSVmMPQxLtUQwhic",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01PSFrNAbFfcMTe1yhzNHdri",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:45:23+00:00",
+      "type": "tool",
+      "name": "get_service_status",
+      "arguments": {},
+      "result": "postgres: state=running, started_at=2026-12-31T03:23:47Z, health_check=healthy, prometheus_up=not monitored\ninventory-svc: state=running, started_at=2026-12-31T03:23:53Z, health_check=healthy, prometheus_up=1\norders-api: state=running, started_at=2026-12-31T03:34:09Z, health_check=healthy, prometheus_up=1"
+    },
+    {
+      "time": "2027-01-02T03:45:23+00:00",
+      "type": "tool",
+      "name": "get_recent_changes",
+      "arguments": {},
+      "result": "1 most recent changes, oldest first. Current time: 2026-12-31T03:35:36Z\n2026-12-31T03:34:10+00:00  orders-api  INVENTORY_URL: http://inventory-svc:8080 -> http://inventory-service:8080"
+    },
+    {
+      "time": "2027-01-02T03:45:23+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "orders-api"
+      },
+      "result": "orders-api: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n03:26:36  2.2         0%          0.02s\n03:27:36  2.0         0%          0.02s\n03:28:36  1.9         0%          0.02s\n03:29:36  1.8         0%          0.02s\n03:30:36  2.2         0%          0.02s\n03:31:36  1.8         0%          0.02s\n03:32:36  1.9         0%          0.02s\n03:33:36  1.8         0%          0.02s\n03:34:36  1.7         45%         4.74s\n03:35:36  2.3         98%         4.87s"
+    },
+    {
+      "time": "2027-01-02T03:45:23+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "inventory-svc"
+      },
+      "result": "inventory-svc: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n03:26:36  2.1         0%          0.01s\n03:27:36  2.0         0%          0.01s\n03:28:36  1.9         0%          0.01s\n03:29:36  1.7         0%          0.01s\n03:30:36  2.2         0%          0.01s\n03:31:36  1.8         0%          0.01s\n03:32:36  1.8         0%          0.01s\n03:33:36  1.7         0%          0.01s\n03:34:36  1.0         0%          0.01s\n03:35:36  0.0         -           -"
+    },
+    {
+      "time": "2027-01-02T03:45:24+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "tool_use",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 2783,
+        "output_tokens": 230,
+        "output_tokens_details": {
+          "thinking_tokens": 80
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "CAQS0AYKEAgkGAI4AUIIdGhpbmtpbmcSDDID3Wlxid1MQdw7FhoMxt6Mznne2ACCjUAeIjDDYl+jbTFlZsOfUc3L1tCIVaHUspCtZSloJGqetF6OSnH57sSti871E5/7SgOtJbAq7QU/cwyQemIB+/CGokUgBXmprTjZ+CbQNvS2c5iSjmkjolR/Wo8LDJX3clrt+d6cUPOvJ9KCOznEOhBldgY0w1PHjxeWFh3+0PJtEZdlQVZ/X37PYd4NvOMN6fu4XgCz/WrMnSMZGXzvhdsXmKYPL/1iOKRL9wJBu53kBdi3lfnMT13okQoUffymlsGou24wnzTZv6O2AwFgjCKDW3GViOBV4L8jS6BZVbZdtaF38vzJQsMxvLMd21TQakHjo3+31PjZa0qRQUDq5KT/wE94I9ZJOjxAp9oyIN2VfUvgIi7rVkwNuPuIbfJvx8K8XXkj0AFhnSzhrxz8ZgSxEombtBu9DslA1ssnPiZDwZI9Y800QfG3fYP0xIaJSb1Kzj2NvjaUIMmOGuQ9/+OEqJCsvJ46lFXXBkjzQ+T1eD7VzEWai4E8b9zPgYMGzg7esOmYMLwlx+rmBB4XRApIAH9Rv09e4EYgJwbtADnBd2tNg5oA6v9KeUV9F2AqM/+fkHQ5KOl16wphe3Uy3N5ndEreNv4NE8qSdyPS+ciQdn/f15yNynKGDK2n4wCvfPT0qCYkbKHSGwZog5qLmiuKnf/78hcXQKqzaAL4kOddS8wa5T39OlZ/j25kCGLCm5JDs9oZHznTuoe86L12eQnRGq3Jof6L4JV6/H2gDrSOLq+SIjHt6xi9HRzXE3wbHIwaDaRniuzwo80cS2sMOQvu3ZB3M2uKNffrzWbRIuoRPCVCCHFfOI2GJoiRF9s9hwREbpnWUO1+EPV/Y+xvK+wiwYcsdTcMwzDqUGSMLo6S1rvOR33W41EkyjDEe4Mqnhv+wpzLTQjE1MUPLYdMHPHGTyN1mG6t7eYqZ0NLgmA3gDqJq/lwNNiDK8I79kyPCIIjUm+PLzm7dRwzj7qiJE3G2QDj3/5PT1dQMffyKpLcKSzdwXe472ZaZe0yTg8d1sO2encRVr9er7eWGVO3VDxWaKOIkBu+xbZ8Hq3baB1emLB7DBgB",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01ADReQL1MZATKzygQXHZwft",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_019wvCharB7pmVpCgGFrzYs2",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:45:24+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "orders-api",
+        "errors_only": true
+      },
+      "result": "orders-api: 50 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T03:35:37Z\n{\"time\": \"2026-12-31T03:35:25.691808+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"f60b5a95f290467b84e15368e3e3015c\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:25.693595+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"f60b5a95f290467b84e15368e3e3015c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2518.3}\n{\"time\": \"2026-12-31T03:35:26.959620+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"adb314496b6141db87567e85a579d218\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:26.960155+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"ef1f7009795140f481e489f79350d286\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:26.961969+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"adb314496b6141db87567e85a579d218\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2541.5}\n{\"time\": \"2026-12-31T03:35:26.963629+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"ef1f7009795140f481e489f79350d286\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2539.9}\n{\"time\": \"2026-12-31T03:35:27.336396+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"9de82fb3f91146c88a78f43f016f1908\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:27.338190+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"9de82fb3f91146c88a78f43f016f1908\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2511.7}\n{\"time\": \"2026-12-31T03:35:27.893696+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b2899eabcf0342969d71b902b5187462\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:27.895432+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b2899eabcf0342969d71b902b5187462\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2543.4}\n{\"time\": \"2026-12-31T03:35:27.908247+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"7613c7eb0de84707ad83b846726d8736\", \"sku\": \"SKU-006\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:27.910072+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"7613c7eb0de84707ad83b846726d8736\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2532.6}\n{\"time\": \"2026-12-31T03:35:29.198505+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"3c2f7dc5acc945bc863f3c230efff35b\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:29.200400+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"3c2f7dc5acc945bc863f3c230efff35b\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2523.4}\n{\"time\": \"2026-12-31T03:35:29.388336+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"d0bdc36fc0ba402891f9819aa5ae4f75\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:29.390164+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"d0bdc36fc0ba402891f9819aa5ae4f75\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2541.5}\n{\"time\": \"2026-12-31T03:35:29.820755+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"8a94dc83175b46a6a391a8796f54c811\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:29.822846+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"8a94dc83175b46a6a391a8796f54c811\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2557.4}\n{\"time\": \"2026-12-31T03:35:30.748331+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"3f513ba7b0d0417e97bb7d74aa040a0f\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:30.750270+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"3f513ba7b0d0417e97bb7d74aa040a0f\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2544.7}\n{\"time\": \"2026-12-31T03:35:30.886429+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"02b483f4a5fa4b6ca99d4cf8fdb9b1f3\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:30.887881+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"02b483f4a5fa4b6ca99d4cf8fdb9b1f3\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2517.4}\n{\"time\": \"2026-12-31T03:35:31.039762+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"a33ccb0dc539483189fb8d2a0696eb58\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:31.041295+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"a33ccb0dc539483189fb8d2a0696eb58\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2542.0}\n{\"time\": \"2026-12-31T03:35:31.587322+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b6eddc1d9bc34a4c9c23a86441fa4006\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:31.589320+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b6eddc1d9bc34a4c9c23a86441fa4006\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2524.9}\n{\"time\": \"2026-12-31T03:35:32.119929+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"12427c568f924795b7fad57e53ffa12c\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:32.121912+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"12427c568f924795b7fad57e53ffa12c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2529.2}\n{\"time\": \"2026-12-31T03:35:32.433049+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e940721113ff4a34a5d3b03a12497792\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:32.434517+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e940721113ff4a34a5d3b03a12497792\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2541.1}\n{\"time\": \"2026-12-31T03:35:32.645161+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"8b905c47662042e8b82d846b83a2ce8c\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:32.647460+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"8b905c47662042e8b82d846b83a2ce8c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2532.9}\n{\"time\": \"2026-12-31T03:35:33.072805+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"62a90e23d3a54d3e860e938e99847349\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:33.074420+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"62a90e23d3a54d3e860e938e99847349\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2527.7}\n{\"time\": \"2026-12-31T03:35:33.373405+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"843b9a6a7eeb49c09b0cb99a4059fc0b\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:33.375326+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"843b9a6a7eeb49c09b0cb99a4059fc0b\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2521.1}\n{\"time\": \"2026-12-31T03:35:33.624424+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"c72c3fa442264f2ba86adae67202129e\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:33.625871+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"c72c3fa442264f2ba86adae67202129e\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2531.8}\n{\"time\": \"2026-12-31T03:35:34.945749+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e4dddda54d4c439abfd44876cc28e67c\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:34.947661+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e4dddda54d4c439abfd44876cc28e67c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2549.2}\n{\"time\": \"2026-12-31T03:35:35.233712+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"170e7f30c9a34d7980f2365c9f209d7d\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:35.235581+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"170e7f30c9a34d7980f2365c9f209d7d\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2525.7}\n{\"time\": \"2026-12-31T03:35:35.464472+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"54565177633d4d5c84acd3b272a8479a\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:35.466207+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"54565177633d4d5c84acd3b272a8479a\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2531.0}\n{\"time\": \"2026-12-31T03:35:35.882340+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"bba857c6ee064970a4a180e597cec672\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:35.884593+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"bba857c6ee064970a4a180e597cec672\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2535.9}\n{\"time\": \"2026-12-31T03:35:36.103986+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"0ab20f773dd64b28a29294ff390525e8\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:36.105740+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"0ab20f773dd64b28a29294ff390525e8\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2529.9}\n{\"time\": \"2026-12-31T03:35:36.292552+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"072f773dccea459aa9152c9f06850050\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno -2] Name or service not known\"}\n{\"time\": \"2026-12-31T03:35:36.294116+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"072f773dccea459aa9152c9f06850050\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2543.6}"
+    },
+    {
+      "time": "2027-01-02T03:45:24+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "inventory-svc",
+        "errors_only": true
+      },
+      "result": "inventory-svc: 24 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T03:35:37Z\n{\"time\":\"2026-12-31T03:24:23.492206272Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"6a483d700b4b41ff928dd475bb8674ef\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.12}\n{\"time\":\"2026-12-31T03:24:35.511734014Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"61c4dd4ba8464674a4c1fba3694edfff\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.408}\n{\"time\":\"2026-12-31T03:25:46.579047662Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"877d295d86984c63a0e6a13aa60eb8a2\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.314}\n{\"time\":\"2026-12-31T03:26:04.641954086Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"90e8e233231b412e830195c4853257ac\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.583}\n{\"time\":\"2026-12-31T03:26:21.582821148Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"97580ba8011c413ab8c2f76f06e68dd6\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.377}\n{\"time\":\"2026-12-31T03:26:40.334865041Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"50199011f3a04ea09c6e50855c756abf\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.295}\n{\"time\":\"2026-12-31T03:26:44.71356413Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"6f43a62de0ef4c929f7ca5d67485698d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.958}\n{\"time\":\"2026-12-31T03:27:23.588247359Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b0d789651e904b0eb2903698a253eefd\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.92}\n{\"time\":\"2026-12-31T03:27:44.891086903Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"6d24a259639448919be01198c48318f5\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.097}\n{\"time\":\"2026-12-31T03:27:47.788242097Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b847d124b40a4972b3f28e5c9915ddb2\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.467}\n{\"time\":\"2026-12-31T03:28:03.915898642Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ae3bf941276641879c0bc9f393018c49\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.288}\n{\"time\":\"2026-12-31T03:28:31.329111352Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"d9be3abfd69241f884470e356185db86\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.13}\n{\"time\":\"2026-12-31T03:29:12.626358042Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"1ad4279bb69340e597a577eaf9cc98e6\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.684}\n{\"time\":\"2026-12-31T03:29:24.216170822Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"6e51f67f0da6462e9a9f6982b9c547fe\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.511}\n{\"time\":\"2026-12-31T03:30:21.510729952Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"fb95926b5183421685976641e317dbff\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.858}\n{\"time\":\"2026-12-31T03:30:32.831520975Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"10175e09ce614e4e97d8a5d63f12271d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.661}\n{\"time\":\"2026-12-31T03:31:00.879998711Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"8d2879d4b2b0412aae3e641c4c2ddec1\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.184}\n{\"time\":\"2026-12-31T03:31:56.508330836Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"6ead18fa075047c4a07733a0c4d05d93\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.693}\n{\"time\":\"2026-12-31T03:32:01.698205724Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"dbe36abf24b94db0910ff4edb53a34d7\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.613}\n{\"time\":\"2026-12-31T03:32:21.386469868Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"02339b539b5e4d3fb1026479ef8969a1\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.338}\n{\"time\":\"2026-12-31T03:32:40.425610628Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"39c0a24b36ad414ea16b0b62eccaa99f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.321}\n{\"time\":\"2026-12-31T03:33:05.566937131Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"d3764d2e2dae47c3abbe0e609c18b95e\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.004}\n{\"time\":\"2026-12-31T03:33:13.440416431Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"5bcd13fd5f8e42f5a43c12b9310bc484\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.083}\n{\"time\":\"2026-12-31T03:33:26.689271249Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"4e565c35ff0c462089e055abfe1bef3c\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.916}"
+    },
+    {
+      "time": "2027-01-02T03:45:28+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 11719,
+        "output_tokens": 853,
+        "output_tokens_details": {
+          "thinking_tokens": 165
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "CAQSrgkKEAgkGAI4AUIIdGhpbmtpbmcSDA4e1o0q00B2A1hGuhoM1GwK5AECH+OTzApoIjCxwwiYAFQKCMeNvH1dFHCAtztzlQP6EIPp5dudtMpqSlPLpIo/joibMYylw3kqp54qywgR/ACZBRk/RjDfExO6TAg0IhXlhoLkqit14XRjJi6iHFrkqUvfEOvtsgV2bUNmXvGj/7tRXS4a4bgUCaLzmMwUxjFkozP+TqNmmzSbfyB6XP0TwiMAClSVu5g7JiJFgFiPbrnbHu16cEXYnG2NN2nOR61H9JRCYcwkslxPP4eSJO1WX4CHITtXSxJHOexnokjlCzPNsRev2Agzg4pIABubDowuLbYpGX3qDPJVXHSrX0K3ULIEUqRLcmiKga/R2Sv9yJqADizbSIsNVlS7RbMgmNupoWHVtu4dxH4lJoxtElGgzomlFReoG4WDbLsm6NM8RPLtlCVlNz6+Z6IeQbXE3KMIunf4PuQsl3YquKt4NZ9Nn1/mVta+TSa8OXsBN9XYFhp5ZWUDZ136kb0RKIVBFOHQ9Wir/c6XYlxbeQ0//3qL+lw91EbrhuZVBCt9m1oX1nw/X8H1ymJOo28rxks4y8AMBg+vGgR/7FU2osi+tHcTDWOHDF2w0/oMZ5gCu0lsIKNlXGMDZx5U5w0H5MUC/zz+Ez0yGbHcWTHVohJVNbNbmHNeeBaVEK7kMmHImyj//NuSXWdVzaUqvQ1tKDimKdi3VZPU/LX8LTrYfpkPkRB2+VKH/9aL1usM8I89i823D1gd2OGW1GI8v8Dfqf77jyH0Z4l/XHCi4Zw3zRYPy7NmPOOswwbPu4iK8EF6WlmCt5n+StibPycDbrXSkdjvY4CoHjwj8V7b7KjhyrhOc2gGxfBuzfyvP5IWDZOIwBvt0ycQ9TgoI+MwoMnO1zPJ7RUsTCyjcw7geAlEy4H+8bOblcqpKHsmUCvOABT8fJ1p3Dom8R+i9KhYREcFL8x0BVVuBUtvdyippBOUED0aSgg1bXIleMqpdUPOw4AXSB3p4IhZ0Ys/lBUbei1ewZEBZwuRmJWFGef2M9bTCRKtf2Ca0iyv4PR2P9iEZGG9dGZbN9FIiPHv8MIDr0s0pzL/HPHuKaaNGtkuHOI7KtempOs2kjmqhj2bI5zqcJPpzU/1qJhZ9JJqyQLQcn/2KZnytys8UyKMxIBu5cHcFf1gWdpiZ2aHl2u+gsCVRA1bWQbsr0gY0foME1D8TyLyLvMTe6b976h6Ub33gEP5kgNQ0Syo0NjyocyDnv6bOvEJaomc52U2ku9e/t5JvcbdOzpYxG8DLCkRVVEpbtT+VX7pQZ6ujK0M2Lvq4O3ueUMq8TQGno/730FFA8n/5QQ2Q8QtUopLg4s8Q7oD17vuQ5sDFboDu4DMVPylenMT3aPkBLRUJisij4j007Mu36UxUruLrdJQqlzSIOB3wEe2ZouoiIbpYm0OcqcEg15WVJUao+Gu+angsrEoClDUiRR5PK24mxMYiQvBdTuoha3jHm6161dPwnyotN+MOGpoEkEK/1S3N+awy2m1fq+NNAuYb6IwkXLAyNBYgzyhiHWcNkJEIL9a+Ug1fNw8RsJGGAE=",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "citations": null,
+          "text": "{\"evidence\":[\"get_recent_changes: at 2026-12-31T03:34:10Z orders-api's INVENTORY_URL was changed from http://inventory-svc:8080 to http://inventory-service:8080. This is the only change in the window.\",\"get_metrics (orders-api): error rate was 0% for every minute from 03:26 to 03:33. It jumped to 45% at 03:34 and 98% at 03:35, with p95 latency rising from about 0.02s to about 4.8s.\",\"get_logs (orders-api, errors only): every failed POST /orders logs 'inventory-svc call failed' with error 'ConnectError: [Errno -2] Name or service not known' and then returns 503. That is a DNS lookup failure for the hostname, not a timeout or a crash.\",\"get_metrics (inventory-svc): healthy with 0% errors until 03:34. Traffic fell from 1.0 req/s to 0.0 req/s at 03:35, so requests are no longer reaching it.\",\"get_service_status: inventory-svc and orders-api are both running and healthy. The health checks do not cover the broken hostname, which is why the status looks normal.\",\"get_logs (inventory-svc): there were earlier 404 responses on POST /reserve from 03:24 onward. They are small in number and predate the change, so they do not explain the outage.\"],\"root_cause\":\"At 03:34:10 the orders-api INVENTORY_URL was changed to http://inventory-service:8080, but the inventory service is named inventory-svc. The hostname does not resolve, so every reservation call from orders-api fails and the order returns 503.\",\"category\":\"bad_config\",\"faulty_service\":\"orders-api\",\"proposed_fix\":\"Have a human change orders-api's INVENTORY_URL back to http://inventory-svc:8080 (the previous value) and redeploy or restart orders-api. Then confirm that orders-api error rate returns to 0% and that inventory-svc traffic resumes. Consider adding a startup check that resolves INVENTORY_URL so a bad hostname is caught at deploy time.\"}",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "evidence": [
+      "get_recent_changes: at 2026-12-31T03:34:10Z orders-api's INVENTORY_URL was changed from http://inventory-svc:8080 to http://inventory-service:8080. This is the only change in the window.",
+      "get_metrics (orders-api): error rate was 0% for every minute from 03:26 to 03:33. It jumped to 45% at 03:34 and 98% at 03:35, with p95 latency rising from about 0.02s to about 4.8s.",
+      "get_logs (orders-api, errors only): every failed POST /orders logs 'inventory-svc call failed' with error 'ConnectError: [Errno -2] Name or service not known' and then returns 503. That is a DNS lookup failure for the hostname, not a timeout or a crash.",
+      "get_metrics (inventory-svc): healthy with 0% errors until 03:34. Traffic fell from 1.0 req/s to 0.0 req/s at 03:35, so requests are no longer reaching it.",
+      "get_service_status: inventory-svc and orders-api are both running and healthy. The health checks do not cover the broken hostname, which is why the status looks normal.",
+      "get_logs (inventory-svc): there were earlier 404 responses on POST /reserve from 03:24 onward. They are small in number and predate the change, so they do not explain the outage."
+    ],
+    "root_cause": "At 03:34:10 the orders-api INVENTORY_URL was changed to http://inventory-service:8080, but the inventory service is named inventory-svc. The hostname does not resolve, so every reservation call from orders-api fails and the order returns 503.",
+    "category": "bad_config",
+    "faulty_service": "orders-api",
+    "proposed_fix": "Have a human change orders-api's INVENTORY_URL back to http://inventory-svc:8080 (the previous value) and redeploy or restart orders-api. Then confirm that orders-api error rate returns to 0% and that inventory-svc traffic resumes. Consider adding a startup check that resolves INVENTORY_URL so a bad hostname is caught at deploy time."
+  },
+  "error": null,
+  "finished": "2027-01-02T03:45:28+00:00"
+}

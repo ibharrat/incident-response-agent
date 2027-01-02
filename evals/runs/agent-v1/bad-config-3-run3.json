@@ -1,0 +1,238 @@
+{
+  "started": "2027-01-02T03:45:45+00:00",
+  "model_requested": "claude-haiku-5-5",
+  "sdk": "2.25.0",
+  "incident": "Customers say their orders are failing.",
+  "recording": "bad-config-3",
+  "sha256": {
+    "agent.py": "242c07592af1dcde2d0c14c81e4475fa8f7d0c5cded63ae1543f447f81116d8f",
+    "tools.py": "ea71ea187e93c3ef0e4cb9a9b3e327b7210ebdcfbbab0daa7b56ef7b2b10cf1e",
+    "report.py": "cf35e387c07aa64ac986960b387f6036bbf4d12c560469531c5123192483547d"
+  },
+  "events": [
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "tool_use",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 1833,
+        "output_tokens": 367,
+        "output_tokens_details": {
+          "thinking_tokens": 18
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "CAQSrwUKEAgkGAI4AUIIdGhpbmtpbmcSDDMFFdtSn9wsTRFIUhoML5NZujkHDJwDCUHVIjCYGGn+bJmcDgl9NaAirHsX2go0b03tT3DN2luV2qgqHMLL2KOgweD3ZgU8fI1qc0IqzASpO81Gtsxq3Xd+3YCzWWIZo2p+bYnNr3pb8/1MoLIFayJEdm0HAABaPKsvQn6mTR6HZcKuf3DYw4jHOtWJzgUk4G75gka9dlXo4sexA5bgZiOyaVDqw/0KIgdxJK8MjQwFBgX8Kb6JACGJ+8VQfud7oMkvKuiin96E0v8C37Z1x5ivHqJfVQFjokRKxDoWYN8GHo9y52NBV5v4MD0+1ZgVwi5aUJP0FRtFigiKkrx4e8aJo+O+URluWnBB3SrEL9LyTyuNWU5U/zlgy8io7/j2FTW868v1ENq6N+7KY2WmovzFmqaLJ6Iy4o/uRb6ePdYFX9z6uwG5DEtpxy6b63Pgib+wo5l52tEVH29mfqICsw6kQ1XSU93HJyF2xyggOT4hkRzLApeMuOu6urg6GHu2tszNo1862dA9GArjnA8r47Kkhhkv/IFeslkw5NaZRWOLNyxPzziBz+ec0O9yi7Sr+kiTSaOPQrg+DX3mvPmUW6WS8vIWkuIHHazzJNkOOrT+Dmw5mFWHOSSmYICV8E1mw6wFWDtgaPXbe0KmSygOWCNp+r6xiFDY9fbQuYUUd8m0CpvdZniqXwEenKJp/LuZ+/u1I7WtlNn6K2OfY63w8Jm4b4kNCL/aeI8o0Qb+vH+SFZduayyNZ19HyHNuyktEgwazXIZmsXxhX41Y0x9QdWGEY/KD+WaSKG4NpSoE3HnOkWy0LnFEVO6HXa53aj/tDTIHQnAieT871P7PD2JhDyXjusmHG832AwhRBno0Bj5SoHKCZK14boaUr3cYAQ==",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01RJZsD7MFoDK8WkrGWarKD7",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_service_status",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_011VLdYccWn6Cbr8HVnBgCPQ",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_recent_changes",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01JPyYLNcWVxgZjLdeJZhFnv",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01VxEda8KbP9TcejBb5EmjJV",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01HbdM2w1c4awQ8U8buEbd8a",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01SziNiKMCSq1hhWSJdHfpqV",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01LVZb188dBqWc7VnCsBTCW3",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "postgres"
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_service_status",
+      "arguments": {},
+      "result": "postgres: state=running, started_at=2026-12-31T03:35:56Z, health_check=healthy, prometheus_up=not monitored\ninventory-svc: state=running, started_at=2026-12-31T03:36:02Z, health_check=healthy, prometheus_up=1\norders-api: state=running, started_at=2026-12-31T03:49:20Z, health_check=healthy, prometheus_up=1"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_recent_changes",
+      "arguments": {},
+      "result": "2 most recent changes, oldest first. Current time: 2026-12-31T03:54:17Z\n2026-12-31T03:46:17+00:00  orders-api  INVENTORY_TIMEOUT_S: 2 -> 3\n2026-12-31T03:49:20+00:00  orders-api  INVENTORY_URL: http://inventory-svc:8080 -> https://inventory-svc:8080"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "orders-api"
+      },
+      "result": "orders-api: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n03:45:17  2.1         0%          0.02s\n03:46:17  2.1         0%          0.02s\n03:47:17  1.8         0%          0.02s\n03:48:17  2.0         0%          0.02s\n03:49:17  1.9         0%          0.02s\n03:50:17  1.8         98%         0.01s\n03:51:17  1.9         96%         0.01s\n03:52:17  2.0         95%         0.01s\n03:53:17  1.9         99%         0.01s\n03:54:17  1.8         99%         0.01s"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "inventory-svc"
+      },
+      "result": "inventory-svc: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n03:45:17  2.1         0%          0.01s\n03:46:17  2.1         0%          0.01s\n03:47:17  1.7         0%          0.01s\n03:48:17  2.0         0%          0.01s\n03:49:17  1.8         0%          0.01s\n03:50:17  0.1         0%          0.01s\n03:51:17  0.0         -           -\n03:52:17  0.0         -           -\n03:53:17  0.0         -           -\n03:54:17  0.0         -           -"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "orders-api",
+        "errors_only": true
+      },
+      "result": "orders-api: 50 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T03:54:17Z\n{\"time\": \"2026-12-31T03:54:07.622346+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b9ee5ab64fa042e39ae8cc0149ae2b21\", \"sku\": \"SKU-999\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:07.623358+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b9ee5ab64fa042e39ae8cc0149ae2b21\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.9}\n{\"time\": \"2026-12-31T03:54:08.317683+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"0f581462e1704f0d919f8fc0782c534d\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:08.318609+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"0f581462e1704f0d919f8fc0782c534d\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.0}\n{\"time\": \"2026-12-31T03:54:08.323837+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"d4fb234dc4c84c519bce5f5b384f293e\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:08.324216+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"d4fb234dc4c84c519bce5f5b384f293e\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 2.8}\n{\"time\": \"2026-12-31T03:54:08.592806+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"d6d266d635c4481bb777b2db5be0eefe\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:08.594241+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"d6d266d635c4481bb777b2db5be0eefe\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 6.4}\n{\"time\": \"2026-12-31T03:54:09.062660+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"efbdcab81cd041dcadd6278f1a75104a\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:09.063388+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"efbdcab81cd041dcadd6278f1a75104a\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.3}\n{\"time\": \"2026-12-31T03:54:09.064386+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"f50a79f0202e438faccb6b126fcefbcd\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:09.064738+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"f50a79f0202e438faccb6b126fcefbcd\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.4}\n{\"time\": \"2026-12-31T03:54:09.099801+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"062482c0a79b421ab3ed58a9bc4aa8ec\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:09.100243+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"062482c0a79b421ab3ed58a9bc4aa8ec\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.3}\n{\"time\": \"2026-12-31T03:54:10.476279+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e964415697fb4812976317b037d53c40\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:10.477380+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e964415697fb4812976317b037d53c40\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 6.8}\n{\"time\": \"2026-12-31T03:54:10.733105+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"6708a4e7620049dab980bfdc4d741664\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:10.734596+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"6708a4e7620049dab980bfdc4d741664\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.9}\n{\"time\": \"2026-12-31T03:54:10.790013+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b9c1f583134a41d5bfadba16722ea560\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:10.790602+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b9c1f583134a41d5bfadba16722ea560\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.5}\n{\"time\": \"2026-12-31T03:54:11.794524+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"a2cabc60e3b841589396c2dda70f83cb\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:11.795144+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"a2cabc60e3b841589396c2dda70f83cb\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.2}\n{\"time\": \"2026-12-31T03:54:12.217613+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"a15545f19cb94cdf99c27e990f4a2d3b\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:12.218343+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"a15545f19cb94cdf99c27e990f4a2d3b\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.4}\n{\"time\": \"2026-12-31T03:54:12.781982+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"4cf293e5d91f450f8376de5973a885f0\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:12.782441+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"4cf293e5d91f450f8376de5973a885f0\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.1}\n{\"time\": \"2026-12-31T03:54:13.197433+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"0abfcd08f05546908d19bdcf00483f62\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:13.197987+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"0abfcd08f05546908d19bdcf00483f62\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.0}\n{\"time\": \"2026-12-31T03:54:13.622330+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"6341e74a200644b59ea191676b7eab8c\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:13.622906+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"6341e74a200644b59ea191676b7eab8c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.4}\n{\"time\": \"2026-12-31T03:54:13.903471+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b0430b666bd642d7b9dc472cfb3b5e5d\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:13.904267+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b0430b666bd642d7b9dc472cfb3b5e5d\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.3}\n{\"time\": \"2026-12-31T03:54:14.562893+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"3fa1a60c0ae34d12b5cb523074cc2483\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:14.563457+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"3fa1a60c0ae34d12b5cb523074cc2483\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.9}\n{\"time\": \"2026-12-31T03:54:14.618545+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"be4cb43d74c04cfc9f0cff3a7b81549c\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:14.619144+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"be4cb43d74c04cfc9f0cff3a7b81549c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.9}\n{\"time\": \"2026-12-31T03:54:14.863672+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"5163eac334db464c8984035d560d08a5\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:14.864205+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"5163eac334db464c8984035d560d08a5\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.8}\n{\"time\": \"2026-12-31T03:54:15.707879+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"8712383e3d0d48b4b5546251e57e6be3\", \"sku\": \"SKU-006\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:15.708505+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"8712383e3d0d48b4b5546251e57e6be3\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.3}\n{\"time\": \"2026-12-31T03:54:15.937323+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"ac5baa31d938477b9c9de7b755c87bec\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:15.937887+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"ac5baa31d938477b9c9de7b755c87bec\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.6}\n{\"time\": \"2026-12-31T03:54:16.127534+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"41929498138746b38c3987d99ca69f23\", \"sku\": \"SKU-006\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:16.128095+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"41929498138746b38c3987d99ca69f23\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.6}\n{\"time\": \"2026-12-31T03:54:16.697498+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"b2811bb05e07423c8a5094ffb6f49c4e\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:16.697962+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"b2811bb05e07423c8a5094ffb6f49c4e\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.1}\n{\"time\": \"2026-12-31T03:54:17.620795+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"336c6d0d73ac42b786e223911d305aa2\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:17.621298+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"336c6d0d73ac42b786e223911d305aa2\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.3}\n{\"time\": \"2026-12-31T03:54:17.820649+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e52f7dac82fa4fdf9f6c8782d5579a8e\", \"sku\": \"SKU-999\", \"qty\": 1, \"error\": \"ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1035)\"}\n{\"time\": \"2026-12-31T03:54:17.821156+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e52f7dac82fa4fdf9f6c8782d5579a8e\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 3.4}"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "inventory-svc",
+        "errors_only": true
+      },
+      "result": "inventory-svc: 37 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T03:54:18Z\n{\"time\":\"2026-12-31T03:36:29.6918133Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"33945a8689324a538487001277a5f1d5\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3}\n{\"time\":\"2026-12-31T03:36:39.142265244Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"4cfc1ce89a7e484286201c05a8d4a616\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.276}\n{\"time\":\"2026-12-31T03:37:17.993348773Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"44c6af10f0a546ca961ef9beb50bf995\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.246}\n{\"time\":\"2026-12-31T03:37:26.798798464Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"78270799e15e4e52a9da2112f112ae78\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.437}\n{\"time\":\"2026-12-31T03:38:41.962729802Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"265fde41f6e74bdeb2f81696c28796d1\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.154}\n{\"time\":\"2026-12-31T03:39:03.573123957Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"fa7345efb0cc4745b80447c154e33d50\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.744}\n{\"time\":\"2026-12-31T03:39:04.028970558Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"e7ff273fafdd4bd58a7de87e116dd774\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.657}\n{\"time\":\"2026-12-31T03:39:25.265182526Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"17ee33a8fd10469182979d4e501b8157\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.395}\n{\"time\":\"2026-12-31T03:39:28.921770683Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2594b8d24fc54dd99a151abee119d481\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.167}\n{\"time\":\"2026-12-31T03:39:35.000452704Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"8ff66e3e1244444abddada3735fa9955\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.042}\n{\"time\":\"2026-12-31T03:39:50.124748497Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"fd429ce22b10460c8255f1d8d0564746\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.071}\n{\"time\":\"2026-12-31T03:40:13.434808903Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ab9722311149454e9016f651320576fc\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.135}\n{\"time\":\"2026-12-31T03:40:31.49000996Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"e3813f9f3d094025889cb35622213ebf\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.917}\n{\"time\":\"2026-12-31T03:40:58.762158989Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"278a8f537413498b91b7791176fd3985\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.397}\n{\"time\":\"2026-12-31T03:41:09.79918338Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2423e3e7cb8742d48962b1c2c714d14d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.277}\n{\"time\":\"2026-12-31T03:41:28.19612197Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"f974cb83506044088ede2dfa0eae285f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.572}\n{\"time\":\"2026-12-31T03:41:30.002849924Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"4c9c98395f2646f09b1a8dae262e6efd\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.158}\n{\"time\":\"2026-12-31T03:41:42.195282128Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"a17e2b40232c43e79be560a38c5b131d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.16}\n{\"time\":\"2026-12-31T03:42:46.327746588Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"dc42a83690ed48838ea76e1c90181246\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.124}\n{\"time\":\"2026-12-31T03:42:58.236146402Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"9799abb2828046eb87eaebba2977d075\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.761}\n{\"time\":\"2026-12-31T03:43:05.933694562Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ab5e0f7f9c7a4c8ba52936028aaadf5a\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.322}\n{\"time\":\"2026-12-31T03:44:43.418178325Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"255f98ace59b40f58854e410fff8af6a\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.105}\n{\"time\":\"2026-12-31T03:44:56.662425974Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b5dcef7c4312472681297f3fa79e8494\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.14}\n{\"time\":\"2026-12-31T03:45:02.384098033Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"8fb97884154f4cabafed7b17ef6e9728\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.256}\n{\"time\":\"2026-12-31T03:45:13.326347799Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"fbcb988d15df4735b4dbe2855d87031f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.994}\n{\"time\":\"2026-12-31T03:45:31.958405398Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"da620bc544294f19b8bc4ac8ffb8e0a4\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.037}\n{\"time\":\"2026-12-31T03:46:03.498319342Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"eb8402e1497e45f9a2fcd6202efd3c44\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.623}\n{\"time\":\"2026-12-31T03:46:14.713157163Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ee4a77c3df744c08a96b1be379702341\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.232}\n{\"time\":\"2026-12-31T03:46:35.907140654Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ec0eaf13081e402e9a0bdac3fcb5018f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.648}\n{\"time\":\"2026-12-31T03:47:34.571204991Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"09969eb6ae5f4de895ec6fdbea5b0ea7\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.754}\n{\"time\":\"2026-12-31T03:47:44.7196492Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"85353d7c29c04f998afb1b7a596b4e5e\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.361}\n{\"time\":\"2026-12-31T03:47:58.462825845Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"aef74a6655274fe88cd11378c7c8e5ef\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.919}\n{\"time\":\"2026-12-31T03:48:00.688792683Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b534cb95a3cf49d0990af0e9a7de97dd\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.504}\n{\"time\":\"2026-12-31T03:48:08.591498826Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2865dce547874074ba3b5a117a9733b4\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.61}\n{\"time\":\"2026-12-31T03:48:18.224624235Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"c3aa8e36f97f4db39b609837b872e482\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.37}\n{\"time\":\"2026-12-31T03:49:15.266606223Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"3989d419a2234fdb99b542f8ff13cf14\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.668}\n{\"time\":\"2026-12-31T03:49:15.428584222Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"719c50e8ddc64ad5ad0007f7c13f4a77\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.332}"
+    },
+    {
+      "time": "2027-01-02T03:45:47+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "postgres"
+      },
+      "result": "postgres: 15 most recent lines, oldest first. Current time: 2026-12-31T03:54:18Z\n\nPostgreSQL Database directory appears to contain a database; Skipping initialization\n\n2026-12-31 03:35:56.887 UTC [1] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit\n2026-12-31 03:35:56.887 UTC [1] LOG:  listening on IPv4 address \"0.0.0.0\", port 5432\n2026-12-31 03:35:56.887 UTC [1] LOG:  listening on IPv6 address \"::\", port 5432\n2026-12-31 03:35:56.891 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-31 03:35:56.897 UTC [29] LOG:  database system was shut down at 2026-12-31 03:35:55 UTC\n2026-12-31 03:35:56.904 UTC [1] LOG:  database system is ready to accept connections\n2026-12-31 03:40:56.996 UTC [27] LOG:  checkpoint starting: time\n2026-12-31 03:41:01.334 UTC [27] LOG:  checkpoint complete: wrote 47 buffers (0.3%); 0 WAL file(s) added, 0 removed, 0 recycled; write=4.321 s, sync=0.009 s, total=4.339 s; sync files=20, longest=0.002 s, average=0.001 s; distance=369 kB, estimate=369 kB; lsn=0/4C87EF8, redo lsn=0/4C79F40\n2026-12-31 03:45:56.435 UTC [27] LOG:  checkpoint starting: time\n2026-12-31 03:45:58.689 UTC [27] LOG:  checkpoint complete: wrote 24 buffers (0.1%); 0 WAL file(s) added, 0 removed, 0 recycled; write=2.219 s, sync=0.014 s, total=2.254 s; sync files=10, longest=0.007 s, average=0.002 s; distance=322 kB, estimate=364 kB; lsn=0/4CD1F58, redo lsn=0/4CCA858\n2026-12-31 03:50:56.790 UTC [27] LOG:  checkpoint starting: time\n2026-12-31 03:51:00.054 UTC [27] LOG:  checkpoint complete: wrote 35 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=3.226 s, sync=0.017 s, total=3.264 s; sync files=14, longest=0.007 s, average=0.002 s; distance=241 kB, estimate=352 kB; lsn=0/4D06E30, redo lsn=0/4D06DD8"
+    },
+    {
+      "time": "2027-01-02T03:45:53+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 14695,
+        "output_tokens": 1246,
+        "output_tokens_details": {
+          "thinking_tokens": 388
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "CAQSuw0KEAgkGAI4AUIIdGhpbmtpbmcSDL9bppvPIQ+eYTsFJhoMHPXmYlZMMxWKsbLoIjAKzl78Ho19+eB1IeRXWHf3wG/X4aGTrNdfkLSNVgJTxNvjxW5K8GTK0JhqASftMSQq2AxP+SI1ynIBJFwXgL1UaD+8ohwVt1rxEUADJ2dQff6uD/MHh1e5NG1nHrzW9woC8xsghGLhZ6/00VWh956bcFShA2etr44K2PB03rVUaBUzvaFiF2nfQxarivbea79zcaURrHVfmiCK7Av1aixQ2bqS4IDj32fUUzO0+a8rzYurvmr1an24y0fg5QroNtXaLqtaVoN6jS25t5CXFl7UhM8IrZigmYpE95YHeuLJyYwC2lK4q7xHUHKkL+TNH88uEjAXU6sE3TUtVZh7IMDT2HAopgjqXYs/c79Qa1fD3gFip6BbZ8DZQPP4srm/yWpXLYSQYmkQs6nQaV+oyWXt+nNiySkRWOhGAuqdNVskS4GE8S/xDHh/36EJzD9yNQ4DnTh0IE4Mn1Yw2XJjiXL6UulghEDz/3lsc+NwJ7OlXQqQzRDJjoHMeJFQeugD/EQ1f14TvyUzLdh8NCWpYNxwFc3sveOTC4GN8PFQw1A3PESeZLDETqnKcWPZhLujGFPGdae3cc93E0wiI/bmxPir4C83TpEH6T2mKzFAnoFU9BM17+ll3qIcRMDklwWBv+ofnRpRkqUHT4tbThYif8lGQed+TM+SEs9qTdy3aHYq7FosCmFVYHhvuRn7wWIAQOKq72Qp+ptA6gs5JwMfBsgtI0OyguR/EqZmSbj+NNGx/qXrVaamtvW/75LxS4OZSchaO9fUZlkvZ3lZANhinK5kt6Tu+j4uip0E78xQMZct0SfFSdUVjQ5g/O3yFwGBkcWqqlHG3drVrf+EAnIJN4ddIrq8yIWq1nBHo3+LL0iEo0DiW9hd0ax7cs9fFZkPdoK/ykSrgMqm1QMGmxqsYIDdAKkSMr3RdnIrRFb93U8Swpi7BsOmAbhg2CoFQUwlToWFNhYYmyzACujooFIAWggyfcaxPUyappy5DgGBz7UPSpXV1mT2VwTMJdPxodWqSHuspFT9sefMgmQmHaISXzGhS64U8cBHmne1vdNJtFNPrWEjF+xdVyGAmwy4tzX1iVU3HrCA50nfxfOkvG0AmU5sKpK0ScInJ5GV2ag4ebBqpZslN3t4Qi1d5g4Ld7OshTwsbTlbVbPyL82lsa35RJt8t7VMM4FkN6oMHdrIED32tzk/MgLsRRxTyFt1EXuXDNb9D49xHMi5tYQRkTtzL6fHOBkhkhmSfqSdHdxUe34sQxyfxbWxFXQ2RFKn0gUw6HdBQz2Jkay3QdUl4nBx+ojEtKztTnHqpUcBjHQLj+pXcWkdQRdJv1lSz4M8u36FxRmF/v4utswHuQbRbXdk9vtTl66KNtzT9aC86UQNyrBFefyjoCpjd8dUR5+FJslUD29EqXozrsBnYefylzyMcJjETBWF5i8N0p6Kk60ZTuQMfrQloTJtJsDmOEt9AAMMNCJyUYspM9Di7LIUlshaLNIeG6iI5EfeP3LYPYWnzrhOD+odmeYqQB9qKbdQUBHUJ3JQEU6CKo+Z8cXQGG5NAS6NFtmnkqELs0DglxEGmWA9GBctUtOtQ9aWCT8DrrgKHEblVA/MmBUGX2/vChCKiuTN+ujFr93wsBi5xkUgiXBevXRgVAHi09gkD1bAGAgLJVEWVkuRDAn7e++/cKDwJA6DOGeDqSkdd4/zbzEsBF4uupRxFKhai9IvnmB+u9QYZwSG3u+vvN6fcfqyRjgtRGtFV3V5wtcq9UOLfZvfPYJFy8QDWSuXjOZSiLoZtUGt74cUDYPA3cIo0553b65AZR4hHbNpfkoPZhG+gtRkDaFb8azKvy4DSfytl4GNglMraEiscTXYnSIwDzl1d0BYopOX/giSVON8J+5yLRKkYTjN3uP1FpEVAyCba/8slbUACUVxQrrGIpgF0V6rxHGhX+kycivMGRTNWTEFvsCmbl80UnJ1+joYsX7xTOiTAwcuZAbp8rCqtOdqnEMy1t2JhYxqKbJXh4ujVp8F/QLTdm+Bw/awHsSL9ETxAeWMPvsMzhZ26E8ATSHs+gyoULV9Iw74kKPKtQ7m4dlqsOwATxS8swQoWXdnpRfHwBI93wqdjQRfUQzQLmGPc1pW7xoxWVF8nyb+7rq9PlANc9HJ6UQmkSAjeUOQTGP573AJxKrTls+6n5xYzNQPBhJgoqclYSzbxyy8aEX/sa42N4/Y6ego4l/9ScCVIlupCZSrGAE=",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "citations": null,
+          "text": "{\"evidence\":[\"get_recent_changes: at 2026-12-31T03:49:20Z orders-api's INVENTORY_URL changed from http://inventory-svc:8080 to https://inventory-svc:8080. An earlier change at 03:46:17Z raised INVENTORY_TIMEOUT_S from 2 to 3.\",\"get_metrics orders-api: error rate was 0% through 03:49, then jumped to 95-99% from 03:50 to 03:54, while request volume stayed about 2 req/s. Failures began one minute after the URL change.\",\"get_logs orders-api (errors only): every failed POST /orders logged 'inventory-svc call failed' with error 'ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number', followed by a 503 response. The failures are consistent across many SKUs and requests.\",\"get_metrics inventory-svc: requests fell from about 1.8/s to 0.0/s starting 03:50, with 0% errors and no successful or failed calls arriving. The service is not receiving the traffic from orders-api.\",\"get_service_status: inventory-svc and orders-api both report running and healthy, so the failure is not a crash. postgres is running and its logs show only normal checkpoints, so the database is not implicated.\",\"get_logs inventory-svc: it has only WARN 404 responses on POST /reserve, from 03:36 onward. Those 404s predate the URL change and do not explain the 5xx errors. The SSL error shows that orders-api is sending TLS to a port that does not speak TLS.\"],\"root_cause\":\"A configuration change at 03:49:20 switched orders-api's INVENTORY_URL from http:// to https:// for inventory-svc:8080. The inventory service does not accept TLS on that port, so every TLS handshake fails with WRONG_VERSION_NUMBER, orders-api returns 503 on every order, and inventory-svc receives no traffic. The earlier timeout change (2s to 3s) does not match the error and is not the cause.\",\"category\":\"bad_config\",\"faulty_service\":\"orders-api\",\"proposed_fix\":\"Revert orders-api's INVENTORY_URL to http://inventory-svc:8080, or, if TLS is intended, enable TLS on inventory-svc port 8080 first and then make the change. Redeploy or restart orders-api so the setting takes effect, then confirm that the error rate drops to 0% and that inventory-svc request volume recovers. Review the 404s on inventory-svc /reserve separately, since they began at 03:36 and are not explained by this change.\"}",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "evidence": [
+      "get_recent_changes: at 2026-12-31T03:49:20Z orders-api's INVENTORY_URL changed from http://inventory-svc:8080 to https://inventory-svc:8080. An earlier change at 03:46:17Z raised INVENTORY_TIMEOUT_S from 2 to 3.",
+      "get_metrics orders-api: error rate was 0% through 03:49, then jumped to 95-99% from 03:50 to 03:54, while request volume stayed about 2 req/s. Failures began one minute after the URL change.",
+      "get_logs orders-api (errors only): every failed POST /orders logged 'inventory-svc call failed' with error 'ConnectError: [SSL: WRONG_VERSION_NUMBER] wrong version number', followed by a 503 response. The failures are consistent across many SKUs and requests.",
+      "get_metrics inventory-svc: requests fell from about 1.8/s to 0.0/s starting 03:50, with 0% errors and no successful or failed calls arriving. The service is not receiving the traffic from orders-api.",
+      "get_service_status: inventory-svc and orders-api both report running and healthy, so the failure is not a crash. postgres is running and its logs show only normal checkpoints, so the database is not implicated.",
+      "get_logs inventory-svc: it has only WARN 404 responses on POST /reserve, from 03:36 onward. Those 404s predate the URL change and do not explain the 5xx errors. The SSL error shows that orders-api is sending TLS to a port that does not speak TLS."
+    ],
+    "root_cause": "A configuration change at 03:49:20 switched orders-api's INVENTORY_URL from http:// to https:// for inventory-svc:8080. The inventory service does not accept TLS on that port, so every TLS handshake fails with WRONG_VERSION_NUMBER, orders-api returns 503 on every order, and inventory-svc receives no traffic. The earlier timeout change (2s to 3s) does not match the error and is not the cause.",
+    "category": "bad_config",
+    "faulty_service": "orders-api",
+    "proposed_fix": "Revert orders-api's INVENTORY_URL to http://inventory-svc:8080, or, if TLS is intended, enable TLS on inventory-svc port 8080 first and then make the change. Redeploy or restart orders-api so the setting takes effect, then confirm that the error rate drops to 0% and that inventory-svc request volume recovers. Review the 404s on inventory-svc /reserve separately, since they began at 03:36 and are not explained by this change."
+  },
+  "error": null,
+  "finished": "2027-01-02T03:45:53+00:00"
+}

@@ -94,6 +94,7 @@ evals/                        MEASURES THE AGENT
   record_incident.py          causes an incident for real and saves the evidence
   incidents/                  the recorded incidents
   replay.py, test_replay.py   gives recorded incidents to the agent, and the checks on that
+  runs/                       every saved agent run, by version
   grade.py, test_grade.py     the grader, and the checks on the grader itself
   read_reports.py             shows what the agent wrote, for a person to check
 docs/experiments.md           what was tested, measured and learned
@@ -184,7 +185,7 @@ the same, so a change in score comes from the code.
 
 | Version | What changed | Practice (9 incidents) | Held out (6 incidents) | Cost per run |
 |---|---|---|---|---|
-| agent-v1 | Baseline | not measured yet | not measured yet | not measured yet |
+| agent-v1 | Baseline | 24 of 27 correct (89%) | 15 of 18 correct (83%) | $0.0032 |
 
 Every version uses Claude Haiku 5.5 and investigates each incident 3 times. Held-out incidents are not looked at
 while improving the agent, to show whether it really got better.

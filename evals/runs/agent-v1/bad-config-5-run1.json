@@ -1,0 +1,239 @@
+{
+  "started": "2027-01-02T03:46:15+00:00",
+  "model_requested": "claude-haiku-5-5",
+  "sdk": "2.25.0",
+  "incident": "Customers say their orders are failing.",
+  "recording": "bad-config-5",
+  "sha256": {
+    "agent.py": "242c07592af1dcde2d0c14c81e4475fa8f7d0c5cded63ae1543f447f81116d8f",
+    "tools.py": "ea71ea187e93c3ef0e4cb9a9b3e327b7210ebdcfbbab0daa7b56ef7b2b10cf1e",
+    "report.py": "cf35e387c07aa64ac986960b387f6036bbf4d12c560469531c5123192483547d"
+  },
+  "events": [
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "tool_use",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 1833,
+        "output_tokens": 367,
+        "output_tokens_details": {
+          "thinking_tokens": 18
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "CAQSrwUKEAgkGAI4AUIIdGhpbmtpbmcSDA7jtaoMeIISp0DEoBoMCiDwGDXc+ByxA75HIjCDb+lGhrGfq9COslW+vuiHcLtohT3ohOPzZXOu6F9/ZV8ZNTVp0ntYBESHyGLQs6MqzAS9KwyLI5RYYNfomtQoT1GQBd9d06a4oEN8p6BeV/I1TrZP2NfEgdulk/VM29BuWrkoINYVETxSigGJz4I0c7cGhlHwlnoAPBnEp5ivOFbZG7Ia5yxORkPvoRhdVti5WHAVaTxi9dYYcU4Dk5c3D3aqA/RPv+5pkBAH10m68G4wY0PYXBGjXPRTHUZ7LTXS6mXlxocKIMVUNG8QsLTUO2gV3mjvpyNK80sGHwDJWtRkAZa4CwjDBgtj2OarrH5TT1SioWft2zInvy+64q3/vB6UL/1iG0vE60A/Dsw56ThbuMi2zrxkySr6aWsqwxtv3Sp5Nv0PGALL8Fw2OoIUlvNEaWsEnkwzMR8xjWNoy9cOAjPtxrD3ebGWdFK5FmTAa483EPxHr7cLlgwFd5P6eND3aK1viBP96hl1FMGXlxcNYdKy6CrcsG6QbfSHUzbOMR45DtyF4/ohYelHHqKANM899Vo4L2vgsQe8MLIrmo8CruUSrVOgo+N/vwMmqQDmx5I9TMNbkjF7cQdKBXVA+Q8q1mu170yOmDqlgo0CoRr0YDW99h1iKM3EJB8cUZp7M3LUtLvME/cdHovYIyoAPQDYAJhxfNfBTujs3wgIm9YF2eaucpxQ/e/o43Cep3seW2S0cvB2/Nh9dj7OQSE3ozT+51d6eqWe3VCXUGdhaB95PvoiZP6dao3dVKnZ4fIqYGRuAv5wOR1i2M7I47Ua/84C4FYV10Aq5lcBjOd4wKB8Wc6upIUwAGREWmSEDIpdLa6mmJcI66Dj/xcfU9oYAQ==",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "id": "toolu_01N6HoYkH3pAc2kHpxi1NqEp",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_service_status",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01DLraSZXRmVDVrkex2xhCiA",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {},
+          "name": "get_recent_changes",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01Mw4SP66Y8CdUkqgiUhhFCD",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01Byo1xzXYqRmbx1Pq1F1d5s",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc"
+          },
+          "name": "get_metrics",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01J637kdQrH31JujYmnArRAj",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "orders-api",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_01BKWcnEL5GEbpZwNCKYQaby",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "inventory-svc",
+            "errors_only": true
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        },
+        {
+          "id": "toolu_016DEyL4wTdBLST2dLMnT1WG",
+          "caller": {
+            "type": "direct"
+          },
+          "input": {
+            "service": "postgres"
+          },
+          "name": "get_logs",
+          "type": "tool_use",
+          "toolset_name": null
+        }
+      ]
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_service_status",
+      "arguments": {},
+      "result": "postgres: state=running, started_at=2026-12-31T04:06:43Z, health_check=healthy, prometheus_up=not monitored\ninventory-svc: state=running, started_at=2026-12-31T04:06:48Z, health_check=healthy, prometheus_up=1\norders-api: state=running, started_at=2026-12-31T04:17:35Z, health_check=healthy, prometheus_up=1"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_recent_changes",
+      "arguments": {},
+      "result": "2 most recent changes, oldest first. Current time: 2026-12-31T04:18:30Z\n2026-12-31T04:17:02+00:00  orders-api  INVENTORY_URL: http://inventory-svc:8080 -> http://inventory-svc:9090\n2026-12-31T04:17:36+00:00  orders-api  INVENTORY_TIMEOUT_S: 2 -> 3"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "orders-api"
+      },
+      "result": "orders-api: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n04:09:30  2.3         0%          0.02s\n04:10:30  1.7         0%          0.02s\n04:11:30  2.1         0%          0.01s\n04:12:30  1.8         0%          0.02s\n04:13:30  2.0         0%          0.02s\n04:14:30  2.2         0%          0.02s\n04:15:30  2.0         0%          0.02s\n04:16:30  2.0         0%          0.02s\n04:17:30  2.2         45%         0.02s\n04:18:30  1.8         99%         0.01s"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_metrics",
+      "arguments": {
+        "service": "inventory-svc"
+      },
+      "result": "inventory-svc: each row covers the minute ending at that time (UTC). The last row ends now.\ntime      requests/s  error_rate  p95_latency\n04:09:31  2.3         0%          0.01s\n04:10:31  1.7         0%          0.01s\n04:11:31  2.0         0%          0.00s\n04:12:31  1.8         0%          0.00s\n04:13:31  2.0         0%          0.01s\n04:14:31  2.1         0%          0.01s\n04:15:31  1.9         0%          0.01s\n04:16:31  2.0         0%          0.01s\n04:17:31  1.2         0%          0.01s\n04:18:31  0.0         -           -"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "orders-api",
+        "errors_only": true
+      },
+      "result": "orders-api: 50 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T04:18:31Z\n{\"time\": \"2026-12-31T04:18:14.096438+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"1bbdd8b4f4374d0687dbc43a35fe2870\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:14.097527+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"1bbdd8b4f4374d0687dbc43a35fe2870\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.7}\n{\"time\": \"2026-12-31T04:18:14.162546+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"bd4d75e062724a96aa018779e669d0e2\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:14.163893+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"bd4d75e062724a96aa018779e669d0e2\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.4}\n{\"time\": \"2026-12-31T04:18:14.273292+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"7b8d67ee60ce4f4dad65d45c12343fa9\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:14.274801+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"7b8d67ee60ce4f4dad65d45c12343fa9\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:14.496608+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"212cc55f103e4586b85e7299fcd60fbe\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:14.497775+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"212cc55f103e4586b85e7299fcd60fbe\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.9}\n{\"time\": \"2026-12-31T04:18:15.164138+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"f2fbec414da44ab98d481eac68219cbf\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:15.165219+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"f2fbec414da44ab98d481eac68219cbf\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:16.504623+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"25c985df8e7c4523aef7ab016b6604be\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:16.505812+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"25c985df8e7c4523aef7ab016b6604be\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.1}\n{\"time\": \"2026-12-31T04:18:17.063776+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"5864a1188f5e4feea7336f8d754d1945\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:17.065006+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"5864a1188f5e4feea7336f8d754d1945\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.3}\n{\"time\": \"2026-12-31T04:18:17.774962+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"03c1c2f9f9724f05971e308e80d5cf91\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:17.776219+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"03c1c2f9f9724f05971e308e80d5cf91\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.0}\n{\"time\": \"2026-12-31T04:18:19.931887+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"78df2f6d32754f55ba79179e09732d8a\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:19.933406+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"78df2f6d32754f55ba79179e09732d8a\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.1}\n{\"time\": \"2026-12-31T04:18:20.121365+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"bb868369cbfa40e983312209f088ba91\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:20.122601+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"bb868369cbfa40e983312209f088ba91\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.6}\n{\"time\": \"2026-12-31T04:18:20.666869+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e3656a34e9914c9db95fe9f4af76c81d\", \"sku\": \"SKU-006\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:20.668092+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e3656a34e9914c9db95fe9f4af76c81d\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.9}\n{\"time\": \"2026-12-31T04:18:20.693142+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"1e60d06e1676444788df4501d1066edc\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:20.694842+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"1e60d06e1676444788df4501d1066edc\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.3}\n{\"time\": \"2026-12-31T04:18:20.794991+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"a17b321a1d3543bdb3f813aff79b5924\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:20.796272+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"a17b321a1d3543bdb3f813aff79b5924\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.1}\n{\"time\": \"2026-12-31T04:18:21.167344+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"903c846cd41d450982bbff33b2f87c4c\", \"sku\": \"SKU-007\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:21.168576+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"903c846cd41d450982bbff33b2f87c4c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.7}\n{\"time\": \"2026-12-31T04:18:21.858389+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"17e86260d6514f5bac06792b866385b6\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:21.859908+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"17e86260d6514f5bac06792b866385b6\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.4}\n{\"time\": \"2026-12-31T04:18:22.265064+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"17c1bdacf4ee4cf59f0740228509b040\", \"sku\": \"SKU-003\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:22.266219+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"17c1bdacf4ee4cf59f0740228509b040\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.5}\n{\"time\": \"2026-12-31T04:18:22.379860+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"a0a2993c0048441db8679648eb025f63\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:22.381061+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"a0a2993c0048441db8679648eb025f63\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:23.971396+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"d180bd482f03458095a73502f53f325b\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:23.972516+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"d180bd482f03458095a73502f53f325b\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.6}\n{\"time\": \"2026-12-31T04:18:25.816617+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"98ad09b65367428ba39984e7df379c57\", \"sku\": \"SKU-008\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:25.817954+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"98ad09b65367428ba39984e7df379c57\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:26.142900+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"e6d77bc718924aa3b5518ed91b56f6ca\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:26.143819+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"e6d77bc718924aa3b5518ed91b56f6ca\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.9}\n{\"time\": \"2026-12-31T04:18:26.207754+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"729ae0c4905d4e1a9714540a9997995c\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:26.208967+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"729ae0c4905d4e1a9714540a9997995c\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:26.500719+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"d554959a200a41aca7ac901866773393\", \"sku\": \"SKU-001\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:26.502016+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"d554959a200a41aca7ac901866773393\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 5.0}\n{\"time\": \"2026-12-31T04:18:27.292812+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"3bf1d696e9084dffab8e38d5bfb57356\", \"sku\": \"SKU-002\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:27.295420+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"3bf1d696e9084dffab8e38d5bfb57356\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 6.9}\n{\"time\": \"2026-12-31T04:18:27.515379+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"4e9c82e9ed984e888a15ae83cdeffb42\", \"sku\": \"SKU-004\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:27.516517+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"4e9c82e9ed984e888a15ae83cdeffb42\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 4.8}\n{\"time\": \"2026-12-31T04:18:27.697558+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"inventory-svc call failed\", \"request_id\": \"7175f5a69506444a89ae7b385af42ecd\", \"sku\": \"SKU-005\", \"qty\": 1, \"error\": \"ConnectError: [Errno 111] Connection refused\"}\n{\"time\": \"2026-12-31T04:18:27.699208+00:00\", \"level\": \"ERROR\", \"service\": \"orders-api\", \"msg\": \"request\", \"request_id\": \"7175f5a69506444a89ae7b385af42ecd\", \"method\": \"POST\", \"path\": \"/orders\", \"status\": 503, \"duration_ms\": 6.6}"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "inventory-svc",
+        "errors_only": true
+      },
+      "result": "inventory-svc: 36 WARN/ERROR lines among its last 2000 lines, oldest first. Current time: 2026-12-31T04:18:32Z\n{\"time\":\"2026-12-31T04:07:08.363874972Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"f5c1161c3d5e4bc8862f46a037bde3dc\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":4.249}\n{\"time\":\"2026-12-31T04:08:02.682591578Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"3d85cc71be3a4f34b8ea52794a6b2707\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.081}\n{\"time\":\"2026-12-31T04:08:52.003352388Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"4631526003014f14bd16aba27cd66f24\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.078}\n{\"time\":\"2026-12-31T04:09:03.973512869Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"a14c7d2fe714403c824fdd5f302d6a84\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.493}\n{\"time\":\"2026-12-31T04:09:16.681153215Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2bf90bc019fe47d289b0ac8b23d7d022\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.542}\n{\"time\":\"2026-12-31T04:09:24.635256206Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b9f581df1dac42abba88fc35b87962cb\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.643}\n{\"time\":\"2026-12-31T04:09:42.458354836Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"d7048ed44c6a48b0899de59fe181bc98\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.163}\n{\"time\":\"2026-12-31T04:10:03.03393449Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"543bfd07922a41ffb9561c46bff0905a\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.8}\n{\"time\":\"2026-12-31T04:10:06.080434945Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"0a664ca1db4e49d9af09b572ee5b1e77\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.889}\n{\"time\":\"2026-12-31T04:10:07.1560599Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"924b431edc9b409fb8a748a8771f031d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.116}\n{\"time\":\"2026-12-31T04:10:12.557370429Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"7ee9c1d6fa334781bd97bb13171443d8\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.074}\n{\"time\":\"2026-12-31T04:10:25.125054259Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"a1a1e3826d1e4c89babcd98d1772c440\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.165}\n{\"time\":\"2026-12-31T04:10:43.370123486Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2e6e69df5ced44d9a78798b9a3d860bc\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.973}\n{\"time\":\"2026-12-31T04:10:55.512536993Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"febba0581f3e48a2bc3d8a7fa9b02599\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.779}\n{\"time\":\"2026-12-31T04:11:56.376292689Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"57c169ea332f49a2ae112b70e82629d4\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.276}\n{\"time\":\"2026-12-31T04:12:11.335433612Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"7ab8ddb6d5464803b44beaafc2d3e06d\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.344}\n{\"time\":\"2026-12-31T04:12:16.576268808Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"881a0c6d9c734f9a81b0a817264b5b52\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.507}\n{\"time\":\"2026-12-31T04:12:40.61163959Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ac8e3b43b54f4a7485fab63d71635894\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.87}\n{\"time\":\"2026-12-31T04:12:51.623470419Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"08fb176559c744578843273f8a636fa2\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.619}\n{\"time\":\"2026-12-31T04:13:21.288100296Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"08a8fa33e8354e2e952330a06790b1db\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.039}\n{\"time\":\"2026-12-31T04:13:39.036498969Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"1c651e6b54364141a659d3d45fba6448\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.221}\n{\"time\":\"2026-12-31T04:15:06.820757649Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"13848b0899754a84bcb8cccb5435c5cd\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":3.797}\n{\"time\":\"2026-12-31T04:15:16.39451875Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"ec30bc7c473f4d9f9aeb185cd3c59820\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.787}\n{\"time\":\"2026-12-31T04:15:21.575862963Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"b700f9129f92402a8645f5a8233af00f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.417}\n{\"time\":\"2026-12-31T04:15:23.690130998Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"41bdeab00ede45f5893ac2bfb865498f\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.47}\n{\"time\":\"2026-12-31T04:15:35.114849613Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"8401da35691b416c8470edc54145d630\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.557}\n{\"time\":\"2026-12-31T04:15:38.011568801Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"3a0897165c11441f9999eaaf9886b520\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.393}\n{\"time\":\"2026-12-31T04:15:42.038759691Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"7e653d759fa94affb2c618f091f5900c\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.097}\n{\"time\":\"2026-12-31T04:16:13.630916593Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"8c29a08830a9479cac25caedfbc70c37\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.349}\n{\"time\":\"2026-12-31T04:16:27.6864521Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"2dbeee08d64a4374bf497df25798f54b\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.453}\n{\"time\":\"2026-12-31T04:16:28.186471007Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"27c5014d123e495086851637292f81f6\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.416}\n{\"time\":\"2026-12-31T04:16:34.143815481Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"88ecd40c7751489fbc78728fb9be5da7\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.521}\n{\"time\":\"2026-12-31T04:16:43.289609287Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"0022684ab6be42a3a3304325e94e35d1\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.074}\n{\"time\":\"2026-12-31T04:16:50.472246946Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"5c4bbc3732ba437a94393af9b5561918\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":2.59}\n{\"time\":\"2026-12-31T04:16:57.433252717Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"7ad2c277a3634f7f90141d54e76004ed\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":0.751}\n{\"time\":\"2026-12-31T04:16:57.958329551Z\",\"level\":\"WARN\",\"msg\":\"request\",\"service\":\"inventory-svc\",\"request_id\":\"98e4c37865b84eba880b929b666bf47b\",\"method\":\"POST\",\"path\":\"/reserve\",\"status\":404,\"duration_ms\":1.087}"
+    },
+    {
+      "time": "2027-01-02T03:46:17+00:00",
+      "type": "tool",
+      "name": "get_logs",
+      "arguments": {
+        "service": "postgres"
+      },
+      "result": "postgres: 13 most recent lines, oldest first. Current time: 2026-12-31T04:18:32Z\n\nPostgreSQL Database directory appears to contain a database; Skipping initialization\n\n2026-12-31 04:06:43.487 UTC [1] LOG:  starting PostgreSQL 17.12 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit\n2026-12-31 04:06:43.487 UTC [1] LOG:  listening on IPv4 address \"0.0.0.0\", port 5432\n2026-12-31 04:06:43.487 UTC [1] LOG:  listening on IPv6 address \"::\", port 5432\n2026-12-31 04:06:43.492 UTC [1] LOG:  listening on Unix socket \"/run/postgresql/.s.PGSQL.5432\"\n2026-12-31 04:06:43.500 UTC [29] LOG:  database system was shut down at 2026-12-31 04:06:41 UTC\n2026-12-31 04:06:43.510 UTC [1] LOG:  database system is ready to accept connections\n2026-12-31 04:11:43.531 UTC [27] LOG:  checkpoint starting: time\n2026-12-31 04:11:45.962 UTC [27] LOG:  checkpoint complete: wrote 29 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=2.413 s, sync=0.010 s, total=2.432 s; sync files=14, longest=0.004 s, average=0.001 s; distance=280 kB, estimate=280 kB; lsn=0/4E11368, redo lsn=0/4E03030\n2026-12-31 04:16:43.990 UTC [27] LOG:  checkpoint starting: time\n2026-12-31 04:16:46.464 UTC [27] LOG:  checkpoint complete: wrote 27 buffers (0.2%); 0 WAL file(s) added, 0 removed, 0 recycled; write=2.426 s, sync=0.025 s, total=2.475 s; sync files=12, longest=0.010 s, average=0.003 s; distance=313 kB, estimate=313 kB; lsn=0/4E57F10, redo lsn=0/4E51618"
+    },
+    {
+      "time": "2027-01-02T03:46:22+00:00",
+      "type": "reply",
+      "model": "claude-haiku-5-5",
+      "stop_reason": "end_turn",
+      "usage": {
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "inference_geo": "global",
+        "input_tokens": 13730,
+        "output_tokens": 1202,
+        "output_tokens_details": {
+          "thinking_tokens": 311
+        },
+        "server_tool_use": null,
+        "service_tier": "standard",
+        "speed": "standard"
+      },
+      "content": [
+        {
+          "signature": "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",
+          "thinking": "",
+          "type": "thinking"
+        },
+        {
+          "citations": null,
+          "text": "{\"evidence\":[\"get_recent_changes: at 2026-12-31T04:17:02 orders-api's INVENTORY_URL was changed from http://inventory-svc:8080 to http://inventory-svc:9090. At 04:17:36 INVENTORY_TIMEOUT_S was changed from 2 to 3.\",\"get_logs (orders-api, errors only): every failing request from 04:18:14 onward shows 'inventory-svc call failed' with 'ConnectError: [Errno 111] Connection refused' and then a 503 on POST /orders. The SKUs vary, so this is not specific to one item.\",\"get_metrics (orders-api): error rate was 0% for every minute from 04:09 to 04:16, rose to 45% in the 04:17 minute, and reached 99% in the 04:18 minute. This lines up with the URL change at 04:17:02.\",\"get_metrics (inventory-svc): normal traffic (about 2 req/s, 0% errors) through 04:17, then 0.0 req/s at 04:18. Requests stopped reaching it, which is consistent with orders-api calling the wrong port.\",\"get_service_status: inventory-svc is running and healthy, started 04:06:48, and reports prometheus_up=1. orders-api is running and healthy, but it restarted at 04:17:35 with the new config. Nothing shows inventory-svc crashed.\",\"get_logs (inventory-svc, errors only): the only warnings are 404s on POST /reserve from before the incident (04:07 to 04:16). They are low-volume and do not match the current failures. The service is not logging connection failures or crashes.\",\"get_logs (postgres): normal startup and checkpoints only, with no errors. Postgres is not implicated.\"],\"root_cause\":\"A configuration change deployed to orders-api at 04:17:02 pointed INVENTORY_URL at inventory-svc port 9090 instead of 8080. Inventory-svc is still serving on 8080, so every stock reservation from orders-api gets 'connection refused' and the customer's order fails with a 503. The timeout change at 04:17:36 (2s to 3s) is not the cause.\",\"category\":\"bad_config\",\"faulty_service\":\"orders-api\",\"proposed_fix\":\"Revert orders-api's INVENTORY_URL to http://inventory-svc:8080 and restart or redeploy orders-api. Before changing it, confirm with the inventory-svc team which port it actually listens on. If 9090 was intended, fix inventory-svc instead. Then confirm orders-api error rate returns to 0% and inventory-svc traffic resumes. The INVENTORY_TIMEOUT_S change can be reviewed separately.\"}",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "report": {
+    "evidence": [
+      "get_recent_changes: at 2026-12-31T04:17:02 orders-api's INVENTORY_URL was changed from http://inventory-svc:8080 to http://inventory-svc:9090. At 04:17:36 INVENTORY_TIMEOUT_S was changed from 2 to 3.",
+      "get_logs (orders-api, errors only): every failing request from 04:18:14 onward shows 'inventory-svc call failed' with 'ConnectError: [Errno 111] Connection refused' and then a 503 on POST /orders. The SKUs vary, so this is not specific to one item.",
+      "get_metrics (orders-api): error rate was 0% for every minute from 04:09 to 04:16, rose to 45% in the 04:17 minute, and reached 99% in the 04:18 minute. This lines up with the URL change at 04:17:02.",
+      "get_metrics (inventory-svc): normal traffic (about 2 req/s, 0% errors) through 04:17, then 0.0 req/s at 04:18. Requests stopped reaching it, which is consistent with orders-api calling the wrong port.",
+      "get_service_status: inventory-svc is running and healthy, started 04:06:48, and reports prometheus_up=1. orders-api is running and healthy, but it restarted at 04:17:35 with the new config. Nothing shows inventory-svc crashed.",
+      "get_logs (inventory-svc, errors only): the only warnings are 404s on POST /reserve from before the incident (04:07 to 04:16). They are low-volume and do not match the current failures. The service is not logging connection failures or crashes.",
+      "get_logs (postgres): normal startup and checkpoints only, with no errors. Postgres is not implicated."
+    ],
+    "root_cause": "A configuration change deployed to orders-api at 04:17:02 pointed INVENTORY_URL at inventory-svc port 9090 instead of 8080. Inventory-svc is still serving on 8080, so every stock reservation from orders-api gets 'connection refused' and the customer's order fails with a 503. The timeout change at 04:17:36 (2s to 3s) is not the cause.",
+    "category": "bad_config",
+    "faulty_service": "orders-api",
+    "proposed_fix": "Revert orders-api's INVENTORY_URL to http://inventory-svc:8080 and restart or redeploy orders-api. Before changing it, confirm with the inventory-svc team which port it actually listens on. If 9090 was intended, fix inventory-svc instead. Then confirm orders-api error rate returns to 0% and inventory-svc traffic resumes. The INVENTORY_TIMEOUT_S change can be reviewed separately."
+  },
+  "error": null,
+  "finished": "2027-01-02T03:46:22+00:00"
+}

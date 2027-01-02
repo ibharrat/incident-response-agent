@@ -10,7 +10,7 @@ Each cell is correct runs out of all runs: 9 practice and 6 held-out incidents, 
 
 | Version | What changed | Practice (of 27) | Held out (of 18) | Average cost | Conclusion |
 |---|---|---|---|---|---|
-| agent-v1 | Baseline | not measured yet | not measured yet | not measured yet | |
+| agent-v1 | Baseline | 24 (89%) | 15 (83%) | $0.0032 | Every miss is a crash it found but labelled `unknown` |
 
 ## How it is tested
 
@@ -50,21 +50,37 @@ Each cell is correct runs out of all runs: 9 practice and 6 held-out incidents, 
 
 ## agent-v1: baseline
 
-**Status:** not run yet. This section is filled in from the output of the commands below.
+**Status:** run on 2027-01-01 (evening, local time), code at commit `b040579`. All 45 runs finished and were graded.
 
 | | Correct | Wrong | Unsure | No report |
 |---|---|---|---|---|
-| Crash (of 15) | | | | |
-| Slow database (of 15) | | | | |
-| Bad config (of 15) | | | | |
-| Practice (of 27) | | | | |
-| Held out (of 18) | | | | |
-| **Total (of 45)** | | | | |
+| Crash (of 15) | 9 | 0 | 6 | 0 |
+| Slow database (of 15) | 15 | 0 | 0 | 0 |
+| Bad config (of 15) | 15 | 0 | 0 | 0 |
+| Practice (of 27) | 24 | 0 | 3 | 0 |
+| Held out (of 18) | 15 | 0 | 3 | 0 |
+| **Total (of 45)** | **39 (87%)** | 0 | 6 | 0 |
 
-**Average cost:**
-**Right label, wrong reason (practice only):**
-**Conclusion:**
-**Limits:** one small store, 3 kinds of failure, 15 incidents, one model
+**Average cost:** $0.0032 per run, $0.1434 for all 45 (saved token counts times list price, not read from a bill)
+
+**What went wrong:** it named the right service in all 45 runs. All 6 misses are crashes where it answered `unknown` for
+the kind of failure: crash-1 once, crash-2 twice, crash-4 (held out) all three times. In the three practice misses it wrote
+that the service was killed (exit code 137), and that it could not tell what sent the kill. Likely reason: `report.py`
+never says what counts as a crash, and tells it to use `unknown` if the evidence does not settle it.
+
+**Right label, wrong reason (practice only, read by Claude; Ian still to read them):** none. But in 4 of the 9 slow-database
+runs it got the lock itself wrong: it said the blocking session held a row lock. We locked the whole table, and the row
+lock is what the waiting queries asked for.
+
+**Checked:** separate code, not using `grade.py`, gave the same totals and cost. All 130 replies came from
+claude-haiku-5-5, every tool answer matched its recording, and all runs used the same agent code.
+
+**Conclusion:** the baseline is already strong, and its misses share one pattern, which is the thing to fix in agent-v2.
+Slow database and bad config are at 15 of 15, so these incidents cannot show an improvement there.
+
+**Limits:** one small store, 3 kinds of failure, 15 incidents, one model. The first run (crash-1-run1) was also the test
+run; it was kept because nothing changed after it.
+
 **Reproduce:**
 
 ```
