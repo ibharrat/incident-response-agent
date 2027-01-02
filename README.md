@@ -19,23 +19,23 @@ finds the root cause, and proposes a fix. **It only proposes: a human decides.**
 
 ## Architecture
 
-**Investigating a failure.** The agent can only read from the store, never change it.
+**Investigating a failure.** The evidence is logs, metrics, service status and recent deploys. The agent can
+only read it, never change the store. Its report gives the cause and a proposed fix.
 
-```mermaid
-flowchart LR
-    chaos["Chaos script"] -->|breaks| store["Demo store"]
-    store -->|logs, metrics,<br>status, deploys| agent["AI agent"]
-    agent -->|cause +<br>proposed fix| human["Human decides"]
+```
+┌──────────────┐        ┌────────────┐          ┌──────────┐         ┌───────────────┐
+│ Chaos script │───────►│ Demo store │─────────►│ AI agent │────────►│ Human decides │
+└──────────────┘ breaks └────────────┘ evidence └──────────┘ report  └───────────────┘
 ```
 
 **Measuring the agent.** Real failures were recorded once, so every version takes the same test.
 
-```mermaid
-flowchart LR
-    incidents["15 recorded<br>incidents"] -->|same evidence<br>every time| agent["AI agent"]
-    agent -->|report| grader["Grader"]
-    answers["Known<br>answers"] --> grader
-    grader --> score["Score"]
+```
+┌──────────────┐          ┌──────────┐        ┌────────┐       ┌───────┐
+│ 15 recorded  │─────────►│ AI agent │───────►│ Grader │──────►│ Score │
+│ incidents    │ evidence └──────────┘ report └────────┘       └───────┘
+└──────────────┘                                  ▲
+                                            known answers
 ```
 
 ## How an incident flows
