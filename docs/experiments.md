@@ -6,9 +6,11 @@ traced to that change.
 
 ## Results
 
-| Version | What changed | Correct root cause | Average cost | Conclusion |
-|---|---|---|---|---|
-| agent-v1 | Baseline | not measured yet | not measured yet | |
+Each cell is correct runs out of all runs: 9 practice and 6 held-out incidents, 3 runs of each.
+
+| Version | What changed | Practice (of 27) | Held out (of 18) | Average cost | Conclusion |
+|---|---|---|---|---|---|
+| agent-v1 | Baseline | not measured yet | not measured yet | not measured yet | |
 
 ## How it is tested
 
@@ -16,14 +18,17 @@ traced to that change.
 - **Grading:** we cause each failure ourselves, so the correct answer is known and saved in each recording. The agent never sees it.
   Rules fixed on 2026-12-30, after looking at a few trial runs but before scoring any (`evals/grade.py`):
   - Two pass/fail checks per incident: is the faulty service right, and is the category right?
-  - "Correct root cause" in the table means both are right. No partial credit.
+  - A run is "correct" only if both are right. No partial credit.
   - Every graded run gets one outcome: correct, wrong (it named a wrong service or category), unsure (it said
     `unknown`, and nothing it did name was wrong) or no report. Only correct counts towards the score.
   - Hitting the step limit, or an answer that does not fit the report format, counts as no report.
   - A run stopped by something outside the agent (such as a lost connection) is not graded: it is kept, listed
     and repeated. A score is only published once every run is graded.
   - Runs of different agent versions or models are never added together.
-  - A person also reads each written root cause, and notes right labels given for a wrong reason.
+  - A person also reads each written root cause (`evals/read_reports.py`), and notes right labels given for a
+    wrong reason. The practice ones are read after every version, the held-out ones only once, at the very end.
+- **Runs:** 3 per incident, so 45 per version, because Claude can answer the same incident differently each time.
+  Three runs of one incident are not three different incidents: the test still covers only 15.
 
   | Failure | Correct service | Correct category |
   |---|---|---|
@@ -38,9 +43,35 @@ traced to that change.
 - **Incidents:** 15, listed in `evals/incidents.py`. They vary in what broke, how long ago, and whether a
   harmless deploy happened around the same time. `evals/record_incident.py` causes each one for real.
 - **Fairness:** 6 incidents are held out: not looked at while improving the agent, and scored on their own row.
+  What to change next is decided from the practice incidents only.
 - **Honesty:** only measured numbers, including the results that got worse.
 
 ---
+
+## agent-v1: baseline
+
+**Status:** not run yet. This section is filled in from the output of the commands below.
+
+| | Correct | Wrong | Unsure | No report |
+|---|---|---|---|---|
+| Crash (of 15) | | | | |
+| Slow database (of 15) | | | | |
+| Bad config (of 15) | | | | |
+| Practice (of 27) | | | | |
+| Held out (of 18) | | | | |
+| **Total (of 45)** | | | | |
+
+**Average cost:**
+**Right label, wrong reason (practice only):**
+**Conclusion:**
+**Limits:** one small store, 3 kinds of failure, 15 incidents, one model
+**Reproduce:**
+
+```
+.venv/Scripts/python evals/replay.py agent-v1 all --runs 3
+.venv/Scripts/python evals/grade.py evals/runs/agent-v1/*.json
+.venv/Scripts/python evals/read_reports.py agent-v1
+```
 
 <!-- Copy this for each version. Newest last.
 
@@ -54,6 +85,8 @@ traced to that change.
 | Crash | | |
 | Slow database | | |
 | Bad config | | |
+| Practice | | |
+| Held out | | |
 | **Total correct** | | |
 | Average cost | | |
 

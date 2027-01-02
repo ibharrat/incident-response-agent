@@ -161,12 +161,16 @@
     1,585 output tokens. Recording deleted 2027-01-01 (still in git history)
   - It named the process holding the lock, and said it could not tell what that process was doing (true: no tool shows it).
     It took the start time from the metrics this time, and got it right to the minute
-- [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. All eval tools are built and checked; no scored run yet
-  1. Ian reviews the grader, picks the number of runs per incident (Claude suggests 3), and decides when to read the
-     held-out answers (see "Undecided" below)
+- [ ] **RESUME HERE:** Phase 4, the agent-v1 baseline. Everything is built and rehearsed; no paid or scored run yet
+  1. Claude and Ian go through all of evals/ until Ian can explain it: incidents.py, crash-1.json,
+     record_incident.py, replay.py + agent/record_run.py, grade.py, read_reports.py, the two tests
   2. One paid test run: `.venv\Scripts\python.exe evals/replay.py agent-v1 crash-1`, then read the saved file
   3. The full set: `.venv\Scripts\python.exe evals/replay.py agent-v1 all --runs 3` (finished runs are skipped)
-  4. Score it: `.venv\Scripts\python.exe evals/grade.py evals/runs/agent-v1/*.json`, then fill in docs/experiments.md
+  4. Score it: `.venv\Scripts\python.exe evals/grade.py evals/runs/agent-v1/*.json`
+  5. Read the practice reports: `.venv\Scripts\python.exe evals/read_reports.py agent-v1`, then fill in docs/experiments.md
+  - Do not edit agent.py, tools.py or report.py until the baseline is finished: the grader refuses to mix code versions
+  - Rehearsed 2027-01-01 with a fake Claude (no API calls): 45 runs, a lost connection, continuing, grading and reading
+  - Estimated cost of the full set: about $0.15 (45 x ~$0.0032, from the tokens of the two live trials)
 - [ ] Phase 4 recorder (Claude, 2026-12-30): evals/incidents.py (the 15 incidents, 6 held out; Ian approved the plan) and
   evals/record_incident.py (causes one for real, saves the tools' answers to every possible call, resets)
   - chaos.py can now crash any service, lock either table and deploy any wrong setting. Tried briefly on 2026-12-30: a 0.001s
@@ -188,10 +192,8 @@
   pass/fail checks; rules are in docs/experiments.md. Ian still to review and explain it back
   - Checked again 2026-12-31 (Claude). Fixed: a run stopped with Ctrl+C was saved as if the agent gave no report, and
     `*.json` did not work in PowerShell. Added: average cost, practice and held-out rows, a warning for an incomplete set
-  - **Undecided, come back to this next session (Ian):** when do we read the written root causes of the 6 held-out incidents?
-    The rules say a person reads every one, to catch right labels given for a wrong reason. But reading the held-out ones
-    while improving the agent means they are no longer unseen. Claude suggests: read only the practice ones while
-    improving, and the held-out ones once at the very end. Then update the rule in docs/experiments.md
+  - Decided 2027-01-01, before any score (Claude's suggestions; Ian asked it to finish what was left, and can still change
+    them before the baseline): 3 runs per incident; read the practice reports after every version, the held-out ones once at the end
 
 ## Concepts covered (Ian can explain these)
 - Docker runs the services; chaos.py breaks them; the agent diagnoses. Everything runs locally.
